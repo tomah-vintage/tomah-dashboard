@@ -1,0 +1,6 @@
+node_modules
+.svelte-kit
+build
+.git
+# committed .env files point at prod; never bake them into images
+.env*
