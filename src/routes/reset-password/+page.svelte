@@ -40,16 +40,17 @@
   <title>Нууц үг сэргээх | Qpick</title>
 </svelte:head>
 
-<div
-  class="flex min-h-screen items-center justify-center bg-content-background font-sans"
->
-  <div class="w-full max-w-md rounded-xl bg-card-background p-8">
-    <h2 class="mb-2 text-center text-2xl font-bold text-gray-900">
-      Нууц үг сэргээх
-    </h2>
-    <p class="mb-8 text-center text-sm text-gray-600">
-      <strong>{email}</strong> хаяг руу илгээсэн 4 оронтой кодыг оруулна уу
-    </p>
+<div class="grid min-h-screen place-items-center bg-bg p-4">
+  <div class="q-card w-full max-w-md">
+    <div class="q-card__body grid gap-6">
+    <div class="q-brand">
+      <span class="q-brand__mark" aria-hidden="true">T</span>
+      <div><b>Tomah</b><small>Рестораны самбар</small></div>
+    </div>
+    <div>
+      <h1 class="text-[28px] font-bold leading-[34px] text-ink">Нууц үг сэргээх</h1>
+      <p class="mt-1 text-ink-muted"><strong class="text-ink">{email}</strong> хаяг руу илгээсэн 4 оронтой кодыг оруулна уу.</p>
+    </div>
 
     <form
       method="POST"
@@ -60,7 +61,7 @@
           await update();
         };
       }}
-      class="space-y-6"
+      class="grid gap-5"
     >
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="email" value={email} />
@@ -69,8 +70,9 @@
         id="otp_code"
         name="otp_code"
         type="text"
-        label=""
-        placeholder="4 оронтой код (жишээ: 1234)"
+        label="Баталгаажуулах код"
+        autocomplete="one-time-code"
+        placeholder="1234"
         bind:value={otpCode}
         maxlength="4"
         required
@@ -81,8 +83,8 @@
         id="new_password"
         name="new_password"
         type="password"
-        label=""
-        placeholder="Шинэ нууц үг"
+        label="Шинэ нууц үг"
+        autocomplete="new-password"
         bind:value={newPassword}
         required
         disabled={isLoading}
@@ -92,54 +94,26 @@
         id="confirm_password"
         name="confirm_password"
         type="password"
-        label=""
-        placeholder="Шинэ нууц үг дахин"
+        label="Шинэ нууц үг давтах"
+        autocomplete="new-password"
         bind:value={confirmPassword}
         required
         disabled={isLoading}
       />
 
       {#if form?.message}
-        <p
-          class="text-sm {form?.success
-            ? 'text-status-success'
-            : 'text-status-error'}"
-        >
-          {form.message}
-        </p>
+        <div class="q-notice {form?.success ? 'q-notice--success' : 'q-notice--danger'}" role="alert">
+          <p>{form.message}</p>
+        </div>
       {/if}
 
-      <div class="space-y-4">
-        <Button type="submit" class="w-full" disabled={isLoading}>
-          {#if isLoading}
-            Шинэчилж байна...
-          {:else}
-            Нууц үг шинэчлэх
-          {/if}
-        </Button>
-
-        <Button
-          type="button"
-          variant="tertiary"
-          class="w-full"
-          on:click={goBack}
-          disabled={isLoading}
-        >
-          Буцах
-        </Button>
-      </div>
-    </form>
-
-    <div class="mt-6 text-center text-sm text-gray-600">
-      <p>Код аваагүй юу?</p>
-      <button
-        type="button"
-        class="mt-1 text-primary-blue hover:underline"
-        on:click={goBack}
-        disabled={isLoading}
-      >
+      <Button type="submit" variant="primary" class="w-full" disabled={isLoading}>
+        {isLoading ? "Шинэчилж байна..." : "Нууц үг шинэчлэх"}
+      </Button>
+      <Button variant="ghost" class="w-full" on:click={goBack} disabled={isLoading}>
         Дахин код авах
-      </button>
+      </Button>
+    </form>
     </div>
   </div>
 </div>

@@ -34,16 +34,16 @@
       {#if action === "activate"}
         <div class="flex items-start gap-4">
           <div
-            class="flex-shrink-0 w-12 h-12 rounded-full bg-green-100 flex items-center justify-center"
+            class="flex-shrink-0 w-12 h-12 rounded-full bg-success-soft flex items-center justify-center"
           >
-            <CheckCircle class="w-6 h-6 text-green-600" />
+            <CheckCircle class="w-6 h-6 text-success" />
           </div>
           <div class="flex-1">
-            <p class="text-gray-700 mb-2">
+            <p class="text-ink-muted mb-2">
               Та энэ рестораны захиалгын төлөвийг идэвхжүүлэхдээ итгэлтэй байна
               уу?
             </p>
-            <p class="text-sm text-gray-500">
+            <p class="text-sm text-ink-muted">
               Идэвхжүүлснээр ресторан системийн бүх үйлчилгээг ашиглах боломжтой
               болно.
             </p>
@@ -52,15 +52,15 @@
       {:else if action === "deactivate"}
         <div class="flex items-start gap-4">
           <div
-            class="flex-shrink-0 w-12 h-12 rounded-full bg-red-100 flex items-center justify-center"
+            class="flex-shrink-0 w-12 h-12 rounded-full bg-danger-soft flex items-center justify-center"
           >
-            <XCircle class="w-6 h-6 text-red-600" />
+            <XCircle class="w-6 h-6 text-danger" />
           </div>
           <div class="flex-1">
-            <p class="text-gray-700 mb-2">
+            <p class="text-ink-muted mb-2">
               Та энэ рестораны захиалгын төлөвийг цуцлахдаа итгэлтэй байна уу?
             </p>
-            <p class="text-sm text-gray-500">
+            <p class="text-sm text-ink-muted">
               Цуцласнаар ресторан системийн үйлчилгээг ашиглах боломжгүй болно.
             </p>
           </div>
@@ -68,7 +68,7 @@
       {/if}
     </div>
 
-    <div class="px-6 py-4 bg-gray-50 flex gap-3 justify-end rounded-b-lg">
+    <div class="px-6 py-4 bg-sunken flex gap-3 justify-end rounded-b-lg">
       <Button
         on:click={onCancel}
         variant="secondary"
@@ -82,8 +82,8 @@
         disabled={$activateSubscriptionMutation.isPending ||
           $deactivateSubscriptionMutation.isPending}
         class={action === "activate"
-          ? "bg-green-600 hover:bg-green-700"
-          : "bg-red-600 hover:bg-red-700"}
+          ? "bg-success hover:bg-success"
+          : "bg-danger hover:bg-danger"}
       >
         {#if $activateSubscriptionMutation.isPending || $deactivateSubscriptionMutation.isPending}
           <CircularLoader size="xs" color="white" className="mr-2" />

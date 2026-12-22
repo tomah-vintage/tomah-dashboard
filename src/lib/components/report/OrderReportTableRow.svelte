@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatPrice } from "$lib/utils/formatters";
   import { Package, User, CreditCard, Utensils, ShoppingBag } from "@lucide/svelte";
   import { Badge } from "$lib/components/ui/badge";
   import type { Order } from "$lib/types/order";
@@ -21,10 +22,6 @@
       hour: "2-digit",
       minute: "2-digit",
     });
-  }
-
-  function formatPrice(price: string): string {
-    return new Intl.NumberFormat("mn-MN").format(parseFloat(price)) + "₮";
   }
 
   function getItemsCount(order: Order): number {

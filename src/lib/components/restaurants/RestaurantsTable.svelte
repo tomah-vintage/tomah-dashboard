@@ -6,7 +6,7 @@
 </script>
 
 <table class="min-w-full text-sm text-left">
-  <thead class="text-gray-600 font-medium">
+  <thead class="text-ink-muted font-medium">
     <tr>
       <th class="p-3">Нэр</th>
       <th class="p-3">Зураг</th>

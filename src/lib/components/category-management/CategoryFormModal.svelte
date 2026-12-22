@@ -1,142 +1,69 @@
 <script lang="ts">
+  // Add or rename a category. Pass `category` to rename.
   import { createMutation, useQueryClient } from "@tanstack/svelte-query";
   import { apiFetch } from "$lib/utils/api";
   import { PUBLIC_BACKEND_URL } from "$env/static/public";
-  import { Input } from "$lib/components/ui/input";
   import { Button } from "$lib/components/ui/button";
-  import { X } from "@lucide/svelte";
+  import Modal from "$lib/components/ui/modal/Modal.svelte";
   import type { Category } from "$lib/types/category";
-  import { z } from "zod";
 
-  export let showModal: boolean;
-  export let restaurantId: number;
+  let {
+    showModal = $bindable(false),
+    restaurantId,
+    category = null,
+  }: { showModal: boolean; restaurantId: number | string; category?: Category | null } = $props();
 
-  let categoryName: string = "";
-  let categoryNameError: string = "";
-
-  $: hasError = categoryNameError.length > 0;
-
-  const categorySchema = z.object({
-    name: z
-      .string()
-      .min(1, "Ангиллын нэр хоосон байж болохгүй.")
-      .max(50, "Ангиллын нэр 50 тэмдэгтээс хэтрэх боломжгүй."),
+  let name = $state("");
+  let error = $state("");
+  $effect(() => {
+    if (showModal) {
+      name = category?.name ?? "";
+      error = "";
+    }
   });
 
   const queryClient = useQueryClient();
-
-  const addCategoryMutation = createMutation<
-    Category,
-    Error,
-    { name: string; restaurant: number }
-  >({
-    mutationFn: (newCategory) =>
-      apiFetch<Category>(`${PUBLIC_BACKEND_URL}/api/item-category/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newCategory),
-      }),
+  const saveMutation = createMutation<Category, Error, string>({
+    mutationFn: (n) =>
+      apiFetch<Category>(
+        category ? `${PUBLIC_BACKEND_URL}/api/item-category/${category.id}/` : `${PUBLIC_BACKEND_URL}/api/item-category/`,
+        {
+          method: category ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(category ? { name: n } : { name: n, restaurant: Number(restaurantId) }),
+        },
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       showModal = false;
-      resetForm();
     },
     onError: () => {
-      categoryNameError = "Ангилал нэмэхэд алдаа гарлаа. Дахин оролдоно уу.";
+      error = "Хадгалж чадсангүй. Ижил нэртэй ангилал байгаа эсэхийг шалгана уу.";
     },
   });
 
-  function resetForm() {
-    categoryName = "";
-    categoryNameError = "";
-  }
-
-  function handleSubmit() {
-    categoryNameError = "";
-    categorySchema.parse({ name: categoryName.trim() });
-    try {
-      $addCategoryMutation.mutate({
-        name: categoryName.trim(),
-        restaurant: restaurantId,
-      });
-    } catch (_error) {
-      categoryNameError = "Ангилал үүсгэхэд алдаа гарлаа.";
-    }
-  }
-
-  function closeModal() {
-    showModal = false;
-    resetForm();
-  }
-
-  function handleOutsideClick(event: MouseEvent) {
-    if (event.target === event.currentTarget) {
-      closeModal();
-    }
-  }
-
-  function handleInputChange(event: Event) {
-    const target = event.target as HTMLInputElement;
-    categoryName = target.value;
-    if (categoryNameError.length > 0) categoryNameError = "";
+  function submit(e: SubmitEvent) {
+    e.preventDefault();
+    const n = name.trim();
+    if (!n) return (error = "Ангиллын нэр оруулна уу.");
+    if (n.length > 50) return (error = "Ангиллын нэр 50 тэмдэгтээс ихгүй.");
+    $saveMutation.mutate(n);
   }
 </script>
 
-{#if showModal}
-  <!-- svelte-ignore a11y_click_events_have_key_events -->
-  <!-- svelte-ignore a11y_interactive_supports_focus -->
-  <div
-    class="fixed inset-0 z-50 flex items-center justify-center"
-    style="background-color: rgba(55, 65, 81, 0.5);"
-    on:click={handleOutsideClick}
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modal-title"
-  >
-    <div class="w-full max-w-md p-6 bg-white rounded-lg shadow-lg">
-      <div class="flex items-center justify-between mb-4">
-        <h2 id="modal-title" class="text-xl font-bold">Шинэ ангилал нэмэх</h2>
-        <button
-          on:click={closeModal}
-          class="text-gray-500 hover:text-gray-700"
-          aria-label="Хаах"
-        >
-          <X class="w-5 h-5" />
-        </button>
-      </div>
-
-      <form on:submit|preventDefault={handleSubmit}>
-        <div class="mb-4">
-          <Input
-            label="Ангиллын нэр"
-            bind:value={categoryName}
-            placeholder="Ангиллын нэрийг оруулна уу"
-            type="text"
-            id="category-name"
-            error={categoryNameError || undefined}
-            on:input={handleInputChange}
-            required
-          />
-
-          {#if hasError}
-            <p class="mt-1 text-sm text-red-600" role="alert">
-              {categoryNameError}
-            </p>
-          {/if}
-        </div>
-
-        <Button
-          type="submit"
-          class="w-full"
-          disabled={$addCategoryMutation.isPending || !categoryName.trim()}
-        >
-          {#if $addCategoryMutation.isPending}
-            Хадгалж байна...
-          {:else}
-            Хадгалах
-          {/if}
-        </Button>
-      </form>
+<Modal isOpen={showModal} onClose={() => (showModal = false)}>
+  <h2 class="q-card__title mb-5 pr-10">{category ? "Ангилал засах" : "Ангилал нэмэх"}</h2>
+  <form class="grid gap-4" onsubmit={submit}>
+    <div class="q-field">
+      <label class="q-label" for="category-name">Ангиллын нэр</label>
+      <input class="q-input" id="category-name" bind:value={name} aria-invalid={!!error} oninput={() => (error = "")} />
+      {#if error}<span class="q-error" role="alert">{error}</span>{/if}
     </div>
-  </div>
-{/if}
+    <div class="flex justify-end gap-2">
+      <Button variant="secondary" type="button" on:click={() => (showModal = false)}>Болих</Button>
+      <Button type="submit" disabled={$saveMutation.isPending}>
+        {$saveMutation.isPending ? "Хадгалж байна…" : "Хадгалах"}
+      </Button>
+    </div>
+  </form>
+</Modal>

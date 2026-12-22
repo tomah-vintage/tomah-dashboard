@@ -1,7 +1,7 @@
 <script lang="ts">
   import { BarChart3, DollarSign, TrendingUp, Package } from '@lucide/svelte';
   import SummaryCard from '$lib/components/ui/SummaryCard.svelte';
-  import { formatPrice } from '$lib/utils/order-utils';
+  import { formatPrice } from '$lib/utils/formatters';
   import type { Order } from '$lib/types/order';
 
   export let orders: Order[];

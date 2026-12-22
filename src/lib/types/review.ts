@@ -1,23 +1,14 @@
 export type ReviewType = 'SERVICE' | 'TASTE' | 'ENVIRONMENT';
 
+// Matches core ReviewSerializer.
 export interface Review {
-	id: string;
-	restaurant: {
-		id: string;
-		name: string;
-		slug?: string;
-	};
-	user: {
-		id: string;
-		firstName: string;
-		lastName: string;
-		email?: string;
-	};
+	id: number;
+	user: string;
+	restaurant: number;
 	rating: number;
 	comment: string;
-	reviewType: ReviewType;
-	createdAt: string;
-	updatedAt?: string;
+	review_type: ReviewType;
+	created_at: string;
 }
 
 export interface ReviewStats {

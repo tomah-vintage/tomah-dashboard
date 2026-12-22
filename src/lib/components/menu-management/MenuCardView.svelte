@@ -1,174 +1,66 @@
 <script lang="ts">
-  import { Trash2 } from "@lucide/svelte";
-  import type { MenuItem } from "$lib/types/menu";
-  import { Button } from "$lib/components/ui/button";
-  import { Input } from "$lib/components/ui/input";
-  import { goto } from "$app/navigation";
+  // Card view of the menu list (design/screens/menu-items.html "Карт").
+  import { Trash2, Star } from "@lucide/svelte";
   import { base } from "$app/paths";
-  import {
-    createUpdateMenuItemMutation,
-    createDeleteMenuItemMutation,
-  } from "$lib/queries/menu-queries";
+  import type { MenuItem } from "$lib/types/menu";
+  import { formatPrice } from "$lib/utils/formatters";
+  import { createDeleteMenuItemMutation } from "$lib/queries/menu-queries";
   import ConfirmDialog from "$lib/components/ui/ConfirmDialog.svelte";
+  import Badge from "$lib/components/ui/badge/Badge.svelte";
+  import { Thumb } from "$lib/components/ui";
 
-  let { menuItems, selectedItems = $bindable(new Set()) } = $props<{
+  let { menuItems, categoryNames = new Map() } = $props<{
     menuItems: MenuItem[];
-    selectedItems?: Set<number>;
+    categoryNames?: Map<number, string>;
   }>();
 
-  let showDeleteDialog = $state(false);
   let itemToDelete = $state<MenuItem | null>(null);
-
-  const updateMenuItemMutation = createUpdateMenuItemMutation();
   const deleteMenuItemMutation = createDeleteMenuItemMutation();
 
-  function navigateToDetail(id: number) {
-    goto(`${base}/menu/${id}`);
-  }
-
-  function deleteMenuItem(id: number, event: Event) {
-    event.stopPropagation();
-    const item = menuItems.find((item) => item.id === id);
-    if (item) {
-      itemToDelete = item;
-      showDeleteDialog = true;
-    }
-  }
-
   function confirmDelete() {
-    if (itemToDelete) {
-      $deleteMenuItemMutation.mutate(itemToDelete.id, {
-        onSuccess: () => {
-          showDeleteDialog = false;
-          itemToDelete = null;
-        },
-        onError: () => {
-          // Keep dialog open on error so user can retry
-        },
-      });
-    }
-  }
-
-  function cancelDelete() {
-    itemToDelete = null;
-  }
-
-  function toggleSelectItem(id: number, event: Event) {
-    event.stopPropagation();
-    if (selectedItems.has(id)) {
-      selectedItems.delete(id);
-    } else {
-      selectedItems.add(id);
-    }
-    selectedItems = selectedItems;
+    if (!itemToDelete) return;
+    $deleteMenuItemMutation.mutate(itemToDelete.id, { onSuccess: () => (itemToDelete = null) });
   }
 </script>
 
-<div
-  class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-  role="grid"
-  tabindex="0"
->
+<div class="grid gap-4 px-4 pb-4 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
   {#each menuItems as item (item.id)}
-    <div
-      class="bg-white rounded-lg border shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden"
-      class:ring-2={selectedItems.has(item.id)}
-      class:ring-blue-500={selectedItems.has(item.id)}
-      onclick={() => navigateToDetail(item.id)}
-      role="gridcell"
-      tabindex="0"
-    >
-      <!-- Image Section -->
-      <div class="relative">
-        {#if item.img_urls && item.img_urls.length > 0}
-          <img
-            class="w-full h-32 object-cover"
-            src={item.img_urls[0]}
-            alt={item.name}
-            loading="lazy"
-          />
-        {:else}
-          <div class="w-full h-32 bg-gray-200 flex items-center justify-center">
-            <span class="text-gray-400 text-sm">Зураг байхгүй</span>
-          </div>
-        {/if}
-
-        <!-- Checkbox overlay -->
-        <div class="absolute top-2 left-2">
-          <Input
-            type="checkbox"
-            label=""
-            checked={selectedItems.has(item.id)}
-            onchange={(e: Event) => toggleSelectItem(item.id, e)}
-            class="bg-white shadow-sm"
-          />
-        </div>
-
-        <!-- Status badge -->
-        <div class="absolute top-2 right-2">
-          <span
-            class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium"
-            class:bg-green-100={item.is_available}
-            class:text-green-800={item.is_available}
-            class:bg-red-100={!item.is_available}
-            class:text-red-800={!item.is_available}
-          >
-            {item.is_available ? "Идэвхтэй" : "Идэвхгүй"}
+    <article class="q-card grid gap-3 p-4">
+      <a href="{base}/menu/{item.id}" class="q-item text-ink no-underline">
+        <Thumb name={item.name} src={item.img_urls?.[0]} size="lg" />
+        <div class="min-w-0">
+          <b class="truncate">{item.name}</b>
+          <span class="q-table__sub truncate">
+            {item.categories.map((id: number) => categoryNames.get(id)).filter(Boolean).join(", ") || "Ангилалгүй"}
           </span>
         </div>
-      </div>
-
-      <!-- Content Section -->
-      <div class="p-4">
-        <div class="flex justify-between items-start mb-2">
-          <h3 class="font-medium text-gray-900 text-sm line-clamp-2 flex-1">
-            {item.name}
-          </h3>
-          <Button
-            onclick={(e: Event) => deleteMenuItem(item.id, e)}
-            variant="tertiary"
-            class="p-1 rounded-full hover:bg-red-100 text-red-600 hover:text-red-700 transition-colors ml-2"
-            size="sm"
-            title="Устгах"
+      </a>
+      <div class="flex items-center justify-between gap-2">
+        <b class="num">{formatPrice(item.price)}</b>
+        <div class="flex items-center gap-2">
+          {#if item.is_emphasized}<Star size={20} strokeWidth={1.75} class="fill-current text-brand-strong" aria-label="Онцлох" />{/if}
+          <Badge tone={item.is_available ? "success" : "neutral"}>{item.is_available ? "Идэвхтэй" : "Идэвхгүй"}</Badge>
+          <button
+            type="button"
+            class="q-btn q-btn--danger-ghost q-btn--icon q-btn--sm"
+            aria-label="{item.name} устгах"
+            onclick={() => (itemToDelete = item)}
           >
-            <Trash2 class="w-4 h-4" />
-          </Button>
-        </div>
-
-        <div class="flex flex-wrap gap-1 mb-2">
-          {#each item.categories.slice(0, 2) as category}
-            <span
-              class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800"
-            >
-              {category}
-            </span>
-          {/each}
-          {#if item.categories.length > 2}
-            <span class="text-gray-500 text-xs"
-              >+{item.categories.length - 2}</span
-            >
-          {/if}
-        </div>
-
-        <div class="text-lg font-semibold text-gray-900">
-          {item.price.toLocaleString()}₮
+            <Trash2 size={20} strokeWidth={1.75} />
+          </button>
         </div>
       </div>
-    </div>
+    </article>
   {/each}
 </div>
 
-<!-- Delete Confirmation Dialog -->
 <ConfirmDialog
-  bind:open={showDeleteDialog}
-  title="Хоол устгах"
-  description={itemToDelete
-    ? `"${itemToDelete.name}" хоолыг устгах уу? Энэ үйлдлийг буцаах боломжгүй.`
-    : ""}
-  confirmText={$deleteMenuItemMutation.isPending ? "Устгаж байна..." : "Устгах"}
-  cancelText="Цуцлах"
-  variant="destructive"
+  open={!!itemToDelete}
+  title="Хоол устгах уу?"
+  description={itemToDelete ? `"${itemToDelete.name}" цэснээс бүр мөсөн устна. Буцаах боломжгүй.` : ""}
+  confirmText="Устгах"
+  cancelText="Болих"
   loading={$deleteMenuItemMutation.isPending}
   onConfirm={confirmDelete}
-  onCancel={cancelDelete}
+  onCancel={() => (itemToDelete = null)}
 />

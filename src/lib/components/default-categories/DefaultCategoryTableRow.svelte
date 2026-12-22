@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Thumb from "$lib/components/ui/Thumb.svelte";
   import type { DefaultCategory } from "$lib/types/category";
   import { Button } from "$lib/components/ui/button";
   import { Edit, Trash2 } from "@lucide/svelte";
@@ -24,39 +25,27 @@
   }
 </script>
 
-<tr class="border-b border-gray-100 hover:bg-gray-50">
+<tr class="border-b border-line hover:bg-hover">
   <td class="p-4">
-    <div
-      class="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center"
-    >
-      {#if category.image_url}
-        <img
-          src={category.image_url}
-          alt={category.mongolian_name || category.name}
-          class="w-full h-full object-cover"
-        />
-      {:else}
-        <div class="text-gray-400 text-xs">Зураг байхгүй</div>
-      {/if}
-    </div>
+    <Thumb name={category.mongolian_name || category.name} src={category.image_url} />
   </td>
   <td class="p-4">
-    <div class="font-medium text-gray-900">
+    <div class="font-medium text-ink">
       {category.mongolian_name || "Нэр байхгүй"}
     </div>
   </td>
   <td class="p-4">
-    <div class="text-sm text-gray-600">
+    <div class="text-sm text-ink-muted">
       {category.description || "Тайлбар байхгүй"}
     </div>
   </td>
   <td class="p-4">
-    <div class="text-sm text-gray-600">
+    <div class="text-sm text-ink-muted">
       {formatDisplayDate(category.created_at)}
     </div>
   </td>
   <td class="p-4">
-    <div class="text-sm text-gray-600">
+    <div class="text-sm text-ink-muted">
       {formatDisplayDate(category.updated_at)}
     </div>
   </td>

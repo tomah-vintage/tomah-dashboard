@@ -24,7 +24,7 @@
   }
 </script>
 
-<tr class="border-b border-gray-100 hover:bg-gray-50">
+<tr class="border-b border-line hover:bg-hover">
   <td class="p-4">
     <img
       src={banner.image_url}
@@ -33,16 +33,16 @@
     />
   </td>
   <td class="p-4">
-    <div class="font-medium text-gray-900">{banner.restaurant_name}</div>
-    <div class="text-sm text-gray-500">ID: {banner.restaurant}</div>
+    <div class="font-medium text-ink">{banner.restaurant_name}</div>
+    <div class="text-sm text-ink-muted">ID: {banner.restaurant}</div>
   </td>
   <td class="p-4">
-    <div class="text-sm text-gray-600">
+    <div class="text-sm text-ink-muted">
       {banner.order_index}
     </div>
   </td>
   <td class="p-4">
-    <div class="text-sm text-gray-600">
+    <div class="text-sm text-ink-muted">
       {formatDate(banner.created_at)}
     </div>
   </td>

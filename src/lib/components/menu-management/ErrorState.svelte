@@ -13,10 +13,10 @@
 
 <div class="text-center py-8">
   <div class="flex flex-col items-center gap-4">
-    <AlertCircle class="w-12 h-12 text-red-500" />
+    <AlertCircle class="w-12 h-12 text-danger" />
     <div>
-      <h3 class="text-lg font-medium text-gray-900 mb-2">Алдаа гарлаа</h3>
-      <p class="text-gray-500">
+      <h3 class="text-lg font-medium text-ink mb-2">Алдаа гарлаа</h3>
+      <p class="text-ink-muted">
         {error?.message || "Тодорхойгүй алдаа гарлаа. Дахин оролдоно уу."}
       </p>
     </div>

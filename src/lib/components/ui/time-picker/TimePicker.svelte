@@ -39,19 +39,19 @@
   <select
     value={selectedHour}
     on:change={handleHourChange}
-    class="appearance-none bg-blue-50 text-blue-700 font-medium text-sm pl-3 pr-7 py-1.5 rounded-lg border-none focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer select-chevron"
+    class="appearance-none bg-info-soft text-info font-medium text-sm pl-3 pr-7 py-1.5 rounded-lg border-none focus:outline-none focus:ring-2 focus:ring-ink cursor-pointer select-chevron"
   >
     {#each hours as h}
       <option value={h}>{String(h).padStart(2, '0')}</option>
     {/each}
   </select>
 
-  <span class="text-gray-400 font-medium text-sm">:</span>
+  <span class="text-ink-subtle font-medium text-sm">:</span>
 
   <select
     value={selectedMinute}
     on:change={handleMinuteChange}
-    class="appearance-none bg-white text-gray-700 font-medium text-sm pl-3 pr-7 py-1.5 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer select-chevron"
+    class="appearance-none bg-surface text-ink-muted font-medium text-sm pl-3 pr-7 py-1.5 rounded-lg border border-line focus:outline-none focus:ring-2 focus:ring-ink cursor-pointer select-chevron"
   >
     {#each minutes as m}
       <option value={m}>{String(m).padStart(2, '0')}</option>

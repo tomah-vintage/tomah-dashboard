@@ -44,7 +44,7 @@
 
 <!-- Main row -->
 <tr 
-  class="border-b border-gray-100 hover:bg-gray-50 {hasRestaurants ? 'cursor-pointer' : ''}"
+  class="border-b border-line hover:bg-hover {hasRestaurants ? 'cursor-pointer' : ''}"
   on:click={hasRestaurants ? toggleRestaurants : undefined}
 >
   <td class="p-4">
@@ -52,18 +52,18 @@
       {#if hasRestaurants}
         <div class="mr-2 flex items-center justify-center w-6">
           {#if showRestaurants}
-            <ChevronDown class="w-4 h-4 text-gray-500" />
+            <ChevronDown class="w-4 h-4 text-ink-muted" />
           {:else}
-            <ChevronRight class="w-4 h-4 text-gray-500" />
+            <ChevronRight class="w-4 h-4 text-ink-muted" />
           {/if}
         </div>
       {:else}
         <div class="w-6 mr-2"></div>
       {/if}
       <div class="flex items-center">
-        <div class="font-medium text-gray-900">{highlight.name}</div>
+        <div class="font-medium text-ink">{highlight.name}</div>
         {#if hasRestaurants}
-          <span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded-full text-xs bg-blue-100 text-blue-800">
+          <span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded-full text-[13px] bg-info-soft text-info">
             {highlight.restaurants.length}
           </span>
         {/if}
@@ -71,36 +71,36 @@
     </div>
   </td>
   <td class="p-4">
-    <div class="text-sm text-gray-900">
+    <div class="text-sm text-ink">
       {highlight.display_name}
     </div>
   </td>
   <td class="p-4">
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {getHighlightTypeColor(highlight.highlight_type)}">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[13px] font-medium {getHighlightTypeColor(highlight.highlight_type)}">
       {getHighlightTypeLabel(highlight.highlight_type)}
     </span>
   </td>
   <td class="p-4">
     <div class="flex items-center space-x-2">
       <div 
-        class="w-6 h-6 rounded border border-gray-300" 
+        class="w-6 h-6 rounded border border-line" 
         style="background-color: {highlight.color}"
       ></div>
-      <span class="text-sm text-gray-600">{highlight.color}</span>
+      <span class="text-sm text-ink-muted">{highlight.color}</span>
     </div>
   </td>
   <td class="p-4">
-    <div class="text-sm text-gray-600">
+    <div class="text-sm text-ink-muted">
       {highlight.icon || 'Дүрс тэмдэг байхгүй'}
     </div>
   </td>
   <td class="p-4">
-    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {getStatusBadgeClass(highlight.is_active)}">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[13px] font-medium {getStatusBadgeClass(highlight.is_active)}">
       {getStatusLabel(highlight.is_active)}
     </span>
   </td>
   <td class="p-4">
-    <div class="text-sm text-gray-600">
+    <div class="text-sm text-ink-muted">
       {highlight.order_index}
     </div>
   </td>

@@ -1,335 +1,181 @@
 <script lang="ts">
   import type { PageData } from "./$types";
-  import {
-    SeatingCanvas,
-    TableToolbar,
-    TableEditorModal,
-    QrCodeModal,
-  } from "$lib/components/seating";
+  import toast from "svelte-french-toast";
+  import { SeatingCanvas, TableEditorModal } from "$lib/components/seating";
+  import TablePanel from "$lib/components/seating/TablePanel.svelte";
+  import { PageHeader } from "$lib/components/ui";
+  import Button from "$lib/components/ui/button/Button.svelte";
+  import ConfirmDialog from "$lib/components/ui/ConfirmDialog.svelte";
   import { seatingStore } from "$lib/stores/seating-store";
-  import { sessionStore } from "$lib/stores/sessionStore"; // Import sessionStore
-  import type { SeatingTable, TableShape } from "$lib/types/seating";
-  import { TableStatus } from "$lib/types/seating"; // Import TableStatus
+  import { sessionStore } from "$lib/stores/sessionStore";
+  import { TableStatus, type SeatingTable, type TableShape } from "$lib/types/seating";
   import {
     createGetTablesQuery,
     createAddTableMutation,
     createUpdateTableMutation,
     createDeleteTableMutation,
   } from "$lib/queries/seating-queries";
-  import { PUBLIC_SITE_URL } from "$env/static/public";
 
   export let data: PageData;
 
-  let showQrModal = false;
-  let selectedTableForQr: SeatingTable | null = null;
-  let showGrid = true;
-  let selectedTables: Set<string> = new Set();
-  let filterStatus: string = "all";
+  const FILTERS = [
+    { value: "all", label: "Бүгд" },
+    { value: TableStatus.Available, label: "Сул" },
+    { value: TableStatus.Occupied, label: "Эзлэгдсэн" },
+    { value: TableStatus.Reserved, label: "Захиалгатай" },
+  ];
 
-  // Filtered tables based on status filter
-  $: filteredTables = $seatingStore.tables.filter((table) => {
-    if (filterStatus === "all") return true;
-    return table.status === filterStatus;
-  });
+  let filterStatus = "all";
+  let editMode = false;
+  let selectedId: string | null = null;
+  let deleting: SeatingTable | null = null;
 
-  // Initialize queries and mutations with server data as initial data
   const getTablesQuery = createGetTablesQuery(data.tables || []);
   const addTableMutation = createAddTableMutation();
   const updateTableMutation = createUpdateTableMutation();
   const deleteTableMutation = createDeleteTableMutation();
 
-  // Update store when tables data changes from query but avoid overwriting with same data
-  $: if (
-    $getTablesQuery.data &&
-    JSON.stringify($getTablesQuery.data) !==
-      JSON.stringify($seatingStore.tables)
-  ) {
+  if (data.tables && $seatingStore.tables.length === 0) seatingStore.setTables(data.tables);
+
+  $: if ($getTablesQuery.data && JSON.stringify($getTablesQuery.data) !== JSON.stringify($seatingStore.tables)) {
     seatingStore.setTables($getTablesQuery.data);
   }
 
-  // Initialize store with server data immediately
-  if (data.tables && $seatingStore.tables.length === 0) {
-    seatingStore.setTables(data.tables);
-  }
+  $: tables = $seatingStore.tables;
+  $: count = (v: string) => (v === "all" ? tables.length : tables.filter((t) => t.status === v).length);
+  $: filtered = filterStatus === "all" ? tables : tables.filter((t) => t.status === filterStatus);
+  $: selected = tables.find((t) => t.id === selectedId) ?? null;
+  $: restaurantId = $sessionStore.user?.restaurant?.id;
 
-  function handleAddTableRequest() {
-    seatingStore.setEditingTable(null); // Clear editing state for new table
+  function openEditor(table: SeatingTable | null) {
+    seatingStore.setEditingTable(table);
     seatingStore.toggleTableEditorModal(true);
   }
 
-  function handleEditTableRequest(event: CustomEvent<SeatingTable>) {
-    seatingStore.setEditingTable(event.detail); // Set table to be edited
-    seatingStore.toggleTableEditorModal(true);
-  }
-
-  function handlePrintQrRequest(event: CustomEvent<SeatingTable>) {
-    selectedTableForQr = event.detail;
-    showQrModal = true;
-  }
-
-  function handleCloseQrModal() {
-    showQrModal = false;
-    selectedTableForQr = null;
+  function closeEditor() {
+    seatingStore.toggleTableEditorModal(false);
+    seatingStore.clearEditingTable();
   }
 
   async function handleSaveTable(
-    event: CustomEvent<{
-      shape: TableShape;
-      seat_capacity: number;
-      id?: string;
-      table_number: string;
-    }>,
+    event: CustomEvent<{ shape: TableShape; seat_capacity: number; id?: string; table_number: string }>,
   ) {
-    const { shape, seat_capacity, id, table_number } = event.detail; // Get seat_capacity from event detail
-
-    // Get restaurantId from sessionStore
-    const restaurantId = $sessionStore.user?.restaurant?.id;
+    const { shape, seat_capacity, id, table_number } = event.detail;
     if (!restaurantId) {
-      console.error("Рестораны ID сессэнд олдсонгүй.");
-      // Optionally show a toast error to the user
+      toast.error("Рестораны мэдээлэл олдсонгүй. Дахин нэвтэрнэ үү.");
       return;
     }
-
-    if (id && $seatingStore.editingTable) {
-      // Update existing table
-      const updatedTable: SeatingTable = {
-        ...$seatingStore.editingTable,
-        shape,
-        seat_capacity, // Update seat_capacity
-        table_number,
-      };
-      await $updateTableMutation.mutateAsync(updatedTable);
-    } else {
-      // Add new table
-      const newTable: Omit<SeatingTable, "id"> = {
-        x: 50, // Default position
-        y: 50, // Default position
-        width: 100, // Default size
-        height: 100, // Default size
-        shape: shape,
-        seat_capacity, // Use seat_capacity from modal
-        table_number,
-        status: TableStatus.Available, // Default status
-        restaurant: restaurantId.toString(), // Pass restaurantId
-      };
-      await $addTableMutation.mutateAsync(newTable);
+    try {
+      if (id && $seatingStore.editingTable) {
+        await $updateTableMutation.mutateAsync({ ...$seatingStore.editingTable, shape, seat_capacity, table_number });
+        toast.success("Ширээ хадгалагдлаа"); // update mutation stays silent because drags use it too
+      } else {
+        await $addTableMutation.mutateAsync({
+          x: 48, y: 48, width: 100, height: 100,
+          shape, seat_capacity, table_number,
+          status: TableStatus.Available,
+          restaurant: restaurantId.toString(),
+        });
+      }
+    } catch {
+      // mutation onError already toasts
     }
-    seatingStore.toggleTableEditorModal(false);
-    seatingStore.clearEditingTable();
+    closeEditor();
   }
 
-  function toggleGrid() {
-    showGrid = !showGrid;
-  }
-
-  function centerTables() {
-    // Logic to center all tables in the canvas
-    const canvas = { width: 800, height: 600 };
-    const tables = $seatingStore.tables;
-
-    if (tables.length === 0) return;
-
-    // Calculate bounding box of all tables
-    let minX = Math.min(...tables.map((t) => t.x));
-    let maxX = Math.max(...tables.map((t) => t.x + t.width));
-    let minY = Math.min(...tables.map((t) => t.y));
-    let maxY = Math.max(...tables.map((t) => t.y + t.height));
-
-    // Calculate center offset
-    const currentCenterX = (minX + maxX) / 2;
-    const currentCenterY = (minY + maxY) / 2;
-    const targetCenterX = canvas.width / 2;
-    const targetCenterY = canvas.height / 2;
-
-    const offsetX = targetCenterX - currentCenterX;
-    const offsetY = targetCenterY - currentCenterY;
-
-    // Move all tables
-    tables.forEach(async (table) => {
-      const newX = Math.round(
-        Math.max(0, Math.min(canvas.width - table.width, table.x + offsetX)),
-      );
-      const newY = Math.round(
-        Math.max(0, Math.min(canvas.height - table.height, table.y + offsetY)),
-      );
-
-      const updatedTable: SeatingTable = {
-        ...table,
-        x: newX,
-        y: newY,
-      };
-      await $updateTableMutation.mutateAsync(updatedTable);
-    });
-  }
-
-  function handleBulkDelete(tableIds: string[]) {
-    tableIds.forEach(async (id) => {
-      await $deleteTableMutation.mutateAsync(id);
-    });
-    selectedTables.clear();
-  }
-
-  function handleFilterChange(status: string) {
-    filterStatus = status;
-  }
-
-  function handleTableSelect(
-    event: CustomEvent<{ tableId: string; selected: boolean }>,
-  ) {
-    const { tableId, selected } = event.detail;
-    if (selected) {
-      selectedTables.add(tableId);
-    } else {
-      selectedTables.delete(tableId);
+  async function confirmDelete() {
+    if (!deleting) return;
+    try {
+      await $deleteTableMutation.mutateAsync(deleting.id);
+      if (selectedId === deleting.id) selectedId = null;
+    } catch {
+      // mutation onError already toasts
     }
-    selectedTables = selectedTables; // Trigger reactivity
+    deleting = null;
   }
 
-  function handleCloseTableEditorModal() {
-    seatingStore.toggleTableEditorModal(false);
-    seatingStore.clearEditingTable();
-  }
-
-  async function handleRemoveTableRequest(event: CustomEvent<string>) {
-    const tableId = event.detail;
-    await $deleteTableMutation.mutateAsync(tableId);
-  }
-
-  async function handleTableMoveEnd(
-    event: CustomEvent<{ tableId: string; x: number; y: number }>,
-  ) {
+  async function handleTableMoveEnd(event: CustomEvent<{ tableId: string; x: number; y: number }>) {
     const { tableId, x, y } = event.detail;
-    const tableToUpdate = $seatingStore.tables.find((t) => t.id === tableId);
-    if (tableToUpdate) {
-      const updatedTable: SeatingTable = {
-        ...tableToUpdate,
-        x: Math.round(x),
-        y: Math.round(y),
-      };
-      await $updateTableMutation.mutateAsync(updatedTable);
-    }
+    const table = tables.find((t) => t.id === tableId);
+    if (!table) return;
+    $updateTableMutation.mutate({ ...table, x: Math.round(x), y: Math.round(y) });
   }
 </script>
 
 <svelte:head>
-  <title>Ширээний удирдлага | Qpick</title>
+  <title>Ширээ | Qpick</title>
 </svelte:head>
 
-<div class="min-h-screen bg-gray-50">
-  <!-- Header Section -->
-  <div class="bg-white border-b border-gray-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center py-6">
-        <div>
-          <h1 class="text-3xl font-bold text-gray-900">Ширээний удирдлага</h1>
-          <p class="mt-1 text-sm text-gray-500">
-            Рестораны ширээг удирдаж, QR код үүсгэх
-          </p>
-        </div>
-        <div class="flex items-center space-x-3">
-          <div class="flex items-center text-sm text-gray-600">
-            <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
-            <span
-              >Сул: {$seatingStore.tables.filter(
-                (t) => t.status === "available",
-              ).length}</span
-            >
-          </div>
-          <div class="flex items-center text-sm text-gray-600">
-            <div class="w-3 h-3 bg-red-500 rounded-full mr-2"></div>
-            <span
-              >Эзлэгдсэн: {$seatingStore.tables.filter(
-                (t) => t.status === "occupied",
-              ).length}</span
-            >
-          </div>
-          <div class="flex items-center text-sm text-gray-600">
-            <div class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></div>
-            <span
-              >Захиалгатай: {$seatingStore.tables.filter(
-                (t) => t.status === "reserved",
-              ).length}</span
-            >
-          </div>
-        </div>
+<PageHeader title="Ширээ" description="Танхимын зураг, ширээ бүрийн төлөв, QR код.">
+  <Button variant="secondary" aria-pressed={editMode} on:click={() => (editMode = !editMode)}>
+    {editMode ? "Засварыг дуусгах" : "Засах горим"}
+  </Button>
+  <Button variant="primary" on:click={() => openEditor(null)}>Ширээ нэмэх</Button>
+</PageHeader>
+
+<div class="flex flex-wrap items-start gap-6">
+  <section class="q-card" style="flex: 999 1 640px; min-width: 0;">
+    <div class="q-card__head pb-5">
+      <div>
+        <h2 class="q-card__title">Танхим</h2>
+        <p class="q-card__meta">
+          {editMode ? "Ширээг чирж байрлуулна. Сумтай товчоор нарийн зөөнө." : "Ширээн дээр дарж дэлгэрэнгүйг харна"}
+        </p>
+      </div>
+      <div class="q-seg" role="group" aria-label="Төлөвөөр шүүх">
+        {#each FILTERS as f}
+          <button type="button" aria-pressed={filterStatus === f.value} on:click={() => (filterStatus = f.value)}>
+            {f.label} {count(f.value)}
+          </button>
+        {/each}
       </div>
     </div>
-  </div>
 
-  <!-- Main Content -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="flex gap-6">
-      <!-- Sidebar -->
-      <div class="w-80 flex-shrink-0">
-        <TableToolbar
-          on:addTableRequest={handleAddTableRequest}
-          tables={$seatingStore.tables}
-          on:bulkDelete={(e) => handleBulkDelete(e.detail)}
-          on:filterChange={(e) => handleFilterChange(e.detail)}
-        />
+    {#if $getTablesQuery.isLoading && !tables.length}
+      <div class="mx-6 mb-6 grid grid-cols-4 gap-6">
+        {#each Array(8) as _}<div class="q-skel h-24"></div>{/each}
       </div>
-
-      <!-- Canvas Area -->
-      <div class="flex-1">
-        <div
-          class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
-        >
-          <div class="p-4 border-b border-gray-200 bg-gray-50">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center space-x-4">
-                <h3 class="text-lg font-semibold text-gray-900">
-                  Рестораны зураг
-                </h3>
-                <div class="flex items-center space-x-2">
-                  <button
-                    class="px-3 py-1.5 text-sm bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition-colors"
-                    on:click={toggleGrid}
-                  >
-                    Торыг {showGrid ? "нуух" : "харуулах"}
-                  </button>
-                  <button
-                    class="px-3 py-1.5 text-sm bg-green-100 text-green-700 rounded-md hover:bg-green-200 transition-colors"
-                    on:click={centerTables}
-                  >
-                    Ширээг төвлөрүүлэх
-                  </button>
-                </div>
-              </div>
-              <div class="text-sm text-gray-500">
-                Нийт ширээ: {$seatingStore.tables.length} • Нийт суудал: {$seatingStore.tables.reduce(
-                  (sum, t) => sum + t.seat_capacity,
-                  0,
-                )}
-              </div>
-            </div>
-          </div>
-
-          <SeatingCanvas
-            tables={filteredTables}
-            {showGrid}
-            on:editTableRequest={handleEditTableRequest}
-            on:removeTableRequest={handleRemoveTableRequest}
-            on:tableMoveEnd={handleTableMoveEnd}
-            on:printQrRequest={handlePrintQrRequest}
-            on:tableSelect={handleTableSelect}
-          />
-        </div>
+    {:else if !tables.length}
+      <div class="q-empty mx-6 mb-6">
+        <h3>Ширээ бүртгэгдээгүй байна</h3>
+        <p>Ширээ нэмээд танхимын зураг дээр байрлуулна.</p>
+        <Button variant="secondary" on:click={() => openEditor(null)}>Ширээ нэмэх</Button>
       </div>
-    </div>
-  </div>
+    {:else}
+      <SeatingCanvas
+        tables={filtered}
+        {editMode}
+        {selectedId}
+        on:select={(e) => (selectedId = e.detail.id)}
+        on:tableMoveEnd={handleTableMoveEnd}
+      />
+    {/if}
+  </section>
+
+  {#if selected}
+    <TablePanel
+      table={selected}
+      restaurantId={restaurantId ? String(restaurantId) : ""}
+      on:edit={(e) => openEditor(e.detail)}
+      on:remove={(e) => (deleting = e.detail)}
+    />
+  {/if}
 </div>
 
 <TableEditorModal
   open={$seatingStore.showTableEditorModal}
   table={$seatingStore.editingTable}
   on:save={handleSaveTable}
-  on:close={handleCloseTableEditorModal}
+  on:close={closeEditor}
 />
 
-<QrCodeModal
-  open={showQrModal}
-  table={selectedTableForQr}
-  siteUrl={PUBLIC_SITE_URL}
-  restaurantId={$sessionStore.user?.restaurant?.id || ""}
-  on:close={handleCloseQrModal}
+<ConfirmDialog
+  open={!!deleting}
+  title="Ширээ {deleting?.table_number ?? ''} устгах уу?"
+  description="Энэ ширээний QR код ажиллахаа болино. Буцаах боломжгүй."
+  confirmText="Устгах"
+  cancelText="Болих"
+  loading={$deleteTableMutation.isPending}
+  onConfirm={confirmDelete}
+  onCancel={() => (deleting = null)}
 />

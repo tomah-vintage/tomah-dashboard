@@ -44,17 +44,17 @@
   function getStatusInfo(status: string) {
     switch (status.toLowerCase()) {
       case "created":
-        return { color: "bg-green-50 text-green-700 border border-green-200", icon: CheckCircle, label: "Үүссэн" };
+        return { color: "bg-success-soft text-success border border-line", icon: CheckCircle, label: "Үүссэн" };
       case "failed":
-        return { color: "bg-red-50 text-red-700 border border-red-200", icon: XCircle, label: "Алдаатай" };
+        return { color: "bg-danger-soft text-danger border border-line", icon: XCircle, label: "Алдаатай" };
       case "pending":
-        return { color: "bg-amber-50 text-amber-700 border border-amber-200", icon: Clock, label: "Хүлээгдэж байна" };
+        return { color: "bg-warning-soft text-warning border border-line", icon: Clock, label: "Хүлээгдэж байна" };
       case "cancelled":
-        return { color: "bg-gray-50 text-gray-700 border border-gray-200", icon: Ban, label: "Цуцлагдсан" };
+        return { color: "bg-sunken text-ink-muted border border-line", icon: Ban, label: "Цуцлагдсан" };
       case "returned":
-        return { color: "bg-amber-50 text-amber-700 border border-amber-200", icon: Undo2, label: "Буцаагдсан" };
+        return { color: "bg-warning-soft text-warning border border-line", icon: Undo2, label: "Буцаагдсан" };
       default:
-        return { color: "bg-slate-50 text-slate-700 border border-slate-200", icon: Clock, label: status };
+        return { color: "bg-sunken text-ink-muted border border-line", icon: Clock, label: status };
     }
   }
 
@@ -89,23 +89,23 @@
   }
 </script>
 
-<div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+<div class="bg-surface rounded-xl border border-line shadow-[var(--shadow-card)]">
   <!-- Filters -->
-  <div class="border-b border-gray-200 px-6 py-4 flex flex-wrap gap-3 items-center">
-    <h2 class="text-lg font-semibold text-gray-900 flex-1">Баримтуудын жагсаалт</h2>
+  <div class="border-b border-line px-6 py-4 flex flex-wrap gap-3 items-center">
+    <h2 class="text-lg font-semibold text-ink flex-1">Баримтуудын жагсаалт</h2>
 
     <input
       type="text"
       placeholder="Ресторан нэрээр хайх..."
       value={restaurantFilter}
       on:input={(e) => onRestaurantFilterChange(e.currentTarget.value)}
-      class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-48"
+      class="border border-line rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink w-48"
     />
 
     <select
       value={statusFilter}
       on:change={(e) => onStatusFilterChange(e.currentTarget.value)}
-      class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      class="border border-line rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink"
     >
       <option value="">Бүх төлөв</option>
       <option value="created">Үүссэн</option>
@@ -121,60 +121,60 @@
       <CircularLoader size="md" color="indigo" />
     </div>
   {:else if receipts.length === 0}
-    <div class="text-center py-16 text-gray-500">
+    <div class="text-center py-16 text-ink-muted">
       <p class="text-base">Баримт олдсонгүй</p>
     </div>
   {:else}
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
-        <thead class="bg-gray-50 border-b border-gray-200">
+        <thead class="bg-sunken border-b border-line">
           <tr>
-            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ресторан</th>
-            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Захиалга</th>
-            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Баримт ID</th>
-            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Төлөв</th>
-            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Төрөл</th>
-            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Дүн</th>
-            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Огноо</th>
-            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase"></th>
+            <th class="px-5 py-3 text-left text-[13px] font-medium text-ink-muted uppercase">Ресторан</th>
+            <th class="px-5 py-3 text-left text-[13px] font-medium text-ink-muted uppercase">Захиалга</th>
+            <th class="px-5 py-3 text-left text-[13px] font-medium text-ink-muted uppercase">Баримт ID</th>
+            <th class="px-5 py-3 text-left text-[13px] font-medium text-ink-muted uppercase">Төлөв</th>
+            <th class="px-5 py-3 text-left text-[13px] font-medium text-ink-muted uppercase">Төрөл</th>
+            <th class="px-5 py-3 text-left text-[13px] font-medium text-ink-muted uppercase">Дүн</th>
+            <th class="px-5 py-3 text-left text-[13px] font-medium text-ink-muted uppercase">Огноо</th>
+            <th class="px-5 py-3 text-left text-[13px] font-medium text-ink-muted uppercase"></th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100">
+        <tbody class="divide-y divide-line">
           {#each receipts as receipt (receipt.id)}
             {@const statusInfo = getStatusInfo(receipt.status)}
             {@const isRetrying = retryingId === receipt.id}
-            <tr class="hover:bg-gray-50 transition-colors">
-              <td class="px-5 py-3 font-medium text-gray-900 whitespace-nowrap">
+            <tr class="hover:bg-hover transition-colors">
+              <td class="px-5 py-3 font-medium text-ink whitespace-nowrap">
                 {receipt.restaurant_name}
               </td>
               <td class="px-5 py-3 whitespace-nowrap">
-                <div class="text-gray-900">{receipt.order_code || `#${receipt.order_id}`}</div>
+                <div class="text-ink">{receipt.order_code || `#${receipt.order_id}`}</div>
                 {#if receipt.order_code}
-                  <div class="text-xs text-gray-400">#{receipt.order_id}</div>
+                  <div class="text-[13px] text-ink-subtle">#{receipt.order_id}</div>
                 {/if}
               </td>
               <td class="px-5 py-3 whitespace-nowrap">
-                <div class="text-gray-900">{receipt.receipt_id || "—"}</div>
+                <div class="text-ink">{receipt.receipt_id || "—"}</div>
                 {#if receipt.bill_id}
-                  <div class="text-xs text-gray-400">Bill: {receipt.bill_id}</div>
+                  <div class="text-[13px] text-ink-subtle">Bill: {receipt.bill_id}</div>
                 {/if}
               </td>
               <td class="px-5 py-3 whitespace-nowrap">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium {statusInfo.color}">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[13px] font-medium {statusInfo.color}">
                   <svelte:component this={statusInfo.icon} class="w-3 h-3" />
                   {statusInfo.label}
                 </span>
                 {#if receipt.status.toLowerCase() === "failed" && receipt.error_message}
-                  <div class="text-xs text-red-500 mt-1 max-w-xs truncate" title={receipt.error_message}>
+                  <div class="text-[13px] text-danger mt-1 max-w-xs truncate" title={receipt.error_message}>
                     {receipt.error_message}
                   </div>
                 {/if}
               </td>
-              <td class="px-5 py-3 whitespace-nowrap text-gray-700">{receipt.receipt_type}</td>
-              <td class="px-5 py-3 whitespace-nowrap font-medium text-gray-900">
+              <td class="px-5 py-3 whitespace-nowrap text-ink-muted">{receipt.receipt_type}</td>
+              <td class="px-5 py-3 whitespace-nowrap font-medium text-ink">
                 {formatCurrency(receipt.order_total)}
               </td>
-              <td class="px-5 py-3 whitespace-nowrap text-gray-600">
+              <td class="px-5 py-3 whitespace-nowrap text-ink-muted">
                 {formatDate(receipt.created_at)}
               </td>
               <td class="px-5 py-3 whitespace-nowrap">
@@ -184,7 +184,7 @@
                       on:click={() => handleRetry(receipt)}
                       disabled={isRetrying || retrying}
                       title="Серверт дахин илгээх"
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-on-action bg-action rounded-lg hover:bg-action disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       {#if isRetrying}
                         <CircularLoader size="xs" color="white" />
@@ -201,7 +201,7 @@
                       on:click={() => { receiptToReturn = receipt; showReturnConfirm = true; }}
                       disabled={isReturning || returning}
                       title="Буцаалт баримт үүсгэх"
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-amber-600 rounded-lg hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-on-action bg-warning rounded-lg hover:bg-warning disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       {#if isReturning}
                         <CircularLoader size="xs" color="white" />
@@ -213,7 +213,7 @@
                     </button>
                   {/if}
                   {#if receipt.return_receipt_id}
-                    <span class="text-xs text-amber-600 font-medium">Буцаагдсан</span>
+                    <span class="text-[13px] text-warning font-medium">Буцаагдсан</span>
                   {/if}
                 </div>
               </td>
@@ -225,13 +225,13 @@
 
     <!-- Pagination -->
     {#if totalPages > 1}
-      <div class="border-t border-gray-200 px-5 py-3 flex items-center justify-between text-sm text-gray-600">
+      <div class="border-t border-line px-5 py-3 flex items-center justify-between text-sm text-ink-muted">
         <span>{data?.count ?? 0} нийт баримт</span>
         <div class="flex items-center gap-2">
           <button
             disabled={currentPage <= 1}
             on:click={() => onPageChange(currentPage - 1)}
-            class="p-1 rounded hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+            class="p-1 rounded hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ChevronLeft class="w-4 h-4" />
           </button>
@@ -239,7 +239,7 @@
           <button
             disabled={currentPage >= totalPages}
             on:click={() => onPageChange(currentPage + 1)}
-            class="p-1 rounded hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+            class="p-1 rounded hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ChevronRight class="w-4 h-4" />
           </button>

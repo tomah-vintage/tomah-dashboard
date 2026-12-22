@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { initials } from "$lib/utils/formatters";
   import type { UserListData } from "$lib/types/auth";
   import { MoreHorizontal } from "@lucide/svelte";
 
@@ -7,11 +8,11 @@
   const getRoleClass = (role: string) => {
     switch (role) {
       case "admin":
-        return "bg-red-100 text-red-800";
+        return "bg-danger-soft text-danger";
       case "restaurant":
-        return "bg-blue-100 text-blue-800";
+        return "bg-info-soft text-info";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "bg-sunken text-ink";
     }
   };
 
@@ -28,15 +29,15 @@
 </script>
 
 <div class="overflow-x-auto">
-  <table class="min-w-full text-sm text-left text-gray-500">
-    <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+  <table class="min-w-full text-sm text-left text-ink-muted">
+    <thead class="text-[13px] text-ink-muted uppercase bg-sunken">
       <tr>
         <th scope="col" class="p-4">
           <div class="flex items-center">
             <input
               id="checkbox-all"
               type="checkbox"
-              class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+              class="w-4 h-4 text-info bg-sunken border-line rounded focus:ring-ink"
             />
             <label for="checkbox-all" class="sr-only">сонгох</label>
           </div>
@@ -51,42 +52,30 @@
     </thead>
     <tbody>
       {#each users as user (user.id)}
-        <tr class="bg-white border-b hover:bg-gray-50">
+        <tr class="bg-surface border-b hover:bg-hover">
           <td class="w-4 p-4">
             <div class="flex items-center">
               <input
                 id="checkbox-{user.id}"
                 type="checkbox"
-                class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                class="w-4 h-4 text-info bg-sunken border-line rounded focus:ring-ink"
               />
               <label for="checkbox-{user.id}" class="sr-only">сонгох</label>
             </div>
           </td>
           <th
             scope="row"
-            class="flex items-center px-6 py-4 text-gray-900 whitespace-nowrap"
+            class="flex items-center px-6 py-4 text-ink whitespace-nowrap"
           >
-            <!-- Profile picture/initials placeholder -->
-            <div
-              class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center mr-3"
-            >
-              <span class="font-semibold text-gray-500"
-                >{user.first_name[0]}{user.last_name[0]}</span
-              >
-            </div>
+            <span class="q-avatar mr-3" aria-hidden="true">{initials([user.first_name, user.last_name].filter(Boolean).join(" ") || user.email)}</span>
             <div>
-              <div class="text-base font-semibold">
-                {user.first_name}
-                {user.last_name}
-              </div>
-              <div class="font-normal text-gray-500">
-                {user.email}
-              </div>
+              <div class="font-semibold">{[user.first_name, user.last_name].filter(Boolean).join(" ") || user.email}</div>
+              {#if user.first_name || user.last_name}<div class="font-normal text-ink-muted">{user.email}</div>{/if}
             </div>
           </th>
           <td class="px-6 py-4">
             <span
-              class="px-2 py-1 font-semibold leading-tight rounded-full text-xs {getRoleClass(
+              class="px-2 py-1 font-semibold leading-tight rounded-full text-[13px] {getRoleClass(
                 user.role.name
               )}"
             >
@@ -100,7 +89,7 @@
             {formatDate(user.created_at)}
           </td>
           <td class="px-6 py-4 text-right">
-            <button class="text-gray-500 hover:text-gray-700">
+            <button class="text-ink-muted hover:text-ink-muted">
               <MoreHorizontal class="w-5 h-5" />
             </button>
           </td>

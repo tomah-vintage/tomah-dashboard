@@ -20,13 +20,13 @@
   <title>Хэрэглэгчийн удирдлага | Qpick</title>
 </svelte:head>
 
-<div class="min-h-screen bg-gray-50">
+<div class="min-h-screen bg-sunken">
   <!-- Header Section -->
-  <div class="bg-white border-b border-gray-200 shadow-sm">
+  <div class="bg-surface border-b border-line shadow-[var(--shadow-card)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="py-6">
-        <h1 class="text-3xl font-bold text-gray-900">Хэрэглэгчийн удирдлага</h1>
-        <p class="mt-1 text-sm text-gray-500">
+        <h1 class="text-3xl font-bold text-ink">Хэрэглэгчийн удирдлага</h1>
+        <p class="mt-1 text-sm text-ink-muted">
           Багийн гишүүд болон тэдний эрхийн тохиргоог эндээс удирдах
         </p>
       </div>
@@ -36,12 +36,12 @@
   <!-- Main Content -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div
-      class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-6"
+      class="bg-surface rounded-lg shadow-[var(--shadow-card)] border border-line p-6 space-y-6"
     >
       <div class="flex justify-between items-center">
-        <h2 class="text-xl font-semibold text-gray-900">
+        <h2 class="text-xl font-semibold text-ink">
           {#if $getUsersQuery.data}
-            Бүх хэрэглэгчид <span class="text-gray-500">
+            Бүх хэрэглэгчид <span class="text-ink-muted">
               {($getUsersQuery.data as PaginatedResponse<UserListData>)
                 .count}</span
             >
@@ -50,12 +50,12 @@
         <div class="flex items-center space-x-3">
           <div class="relative w-72">
             <Search
-              class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
+              class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-subtle"
             />
             <input
               type="text"
               placeholder="Хайх"
-              class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg w-full focus:ring-blue-500 focus:border-blue-500 shadow-sm"
+              class="pl-10 pr-4 py-2 border border-line rounded-lg w-full focus:ring-ink focus:border-ink shadow-[var(--shadow-card)]"
             />
           </div>
           <Button variant="secondary" class="px-4 py-2">
@@ -70,9 +70,9 @@
       </div>
 
       {#if $getUsersQuery.isLoading}
-        <p class="text-center text-gray-500">Ачаалж байна...</p>
+        <p class="text-center text-ink-muted">Ачаалж байна...</p>
       {:else if $getUsersQuery.isError}
-        <p class="text-center text-red-600">
+        <p class="text-center text-danger">
           Алдаа гарлаа: {$getUsersQuery.error.message}
         </p>
       {:else if $getUsersQuery.data}

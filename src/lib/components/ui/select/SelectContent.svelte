@@ -6,7 +6,7 @@
 </script>
 
 {#if $isOpen}
-  <div class="absolute z-50 mt-1 w-full rounded-md border border-gray-300 bg-white shadow-lg">
+  <div class="absolute z-50 mt-1 w-full rounded-md border border-line bg-surface shadow-[var(--shadow-pop)]">
     <div class="max-h-60 overflow-auto rounded-md py-1">
       <slot />
     </div>

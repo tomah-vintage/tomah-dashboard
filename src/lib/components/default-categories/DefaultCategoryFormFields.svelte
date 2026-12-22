@@ -15,7 +15,7 @@
 
 <div class="space-y-4">
   <div>
-    <label for="category-mongolian-name" class="block text-sm font-medium text-gray-700 mb-1">
+    <label for="category-mongolian-name" class="block text-sm font-medium text-ink-muted mb-1">
       Ангиллын нэр *
     </label>
     <Input
@@ -28,7 +28,7 @@
   </div>
 
   <div>
-    <label for="category-description" class="block text-sm font-medium text-gray-700 mb-1">
+    <label for="category-description" class="block text-sm font-medium text-ink-muted mb-1">
       Тайлбар
     </label>
     <Textarea

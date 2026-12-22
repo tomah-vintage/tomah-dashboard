@@ -10,10 +10,10 @@
 </script>
 
 {#if isVisible && restaurants && restaurants.length > 0}
-  <tr class="bg-gray-50">
+  <tr class="bg-sunken">
     <td colspan="8" class="p-4">
       <div class="ml-8">
-        <div class="text-sm font-medium text-gray-700 mb-2">
+        <div class="text-sm font-medium text-ink-muted mb-2">
           Холбогдсон рестораны жагсаалт ({restaurantCount}):
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

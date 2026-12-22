@@ -23,12 +23,12 @@
 <div class="overflow-x-auto">
   <table class="w-full border-collapse">
     <thead>
-      <tr class="border-b border-gray-200">
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Зураг</th>
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Ресторан</th>
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Эрэмбэ</th>
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Огноо</th>
-        <th class="p-4 text-right text-sm font-medium text-gray-600">Үйлдэл</th>
+      <tr class="border-b border-line">
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Зураг</th>
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Ресторан</th>
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Эрэмбэ</th>
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Огноо</th>
+        <th class="p-4 text-right text-sm font-medium text-ink-muted">Үйлдэл</th>
       </tr>
     </thead>
     <tbody>

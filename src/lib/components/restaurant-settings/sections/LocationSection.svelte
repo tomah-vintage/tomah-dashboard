@@ -19,10 +19,10 @@
 
 <div id="section-location" class="scroll-mt-24">
   <div class="flex items-center mb-6">
-    <div class="w-2 h-8 bg-green-600 rounded-sm mr-3"></div>
+    <div class="w-2 h-8 bg-success rounded-sm mr-3"></div>
     <div>
-      <h2 class="text-xl font-semibold text-gray-900">Байршил</h2>
-      <p class="text-sm text-gray-600 mt-1">
+      <h2 class="text-xl font-semibold text-ink">Байршил</h2>
+      <p class="text-sm text-ink-muted mt-1">
         Газрын зураг дээрээс рестораны байршлыг сонгоно уу
       </p>
     </div>

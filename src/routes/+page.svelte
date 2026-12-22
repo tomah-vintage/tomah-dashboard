@@ -1,340 +1,194 @@
 <script lang="ts">
-  import type {
-    DashboardHeaderCardData,
-    SalesChartData,
-    OrderItem,
-    RestaurantPerformanceData,
-    UserActivity,
-  } from "$lib/types/dashboard";
-  import {
-    DashboardHeaderCard,
-    SalesChart,
-    OrderList,
-    RestaurantPerformanceChart,
-    UserActivityList,
-    DataModal,
-  } from "$lib/components/dashboard";
-  import CircularLoader from "$lib/components/ui/CircularLoader.svelte";
+  // Matches design/screens/png/dashboard.png.
+  import { get, writable } from "svelte/store";
+  import { base } from "$app/paths";
+  import { ArrowRight, Wallet, ShoppingBag, ReceiptText, Armchair, Store, TriangleAlert } from "@lucide/svelte";
+  import { PageHeader, StatCard, Thumb } from "$lib/components/ui";
+  import RevenueBars from "$lib/components/dashboard/RevenueBars.svelte";
+  import ActiveOrders from "$lib/components/dashboard/ActiveOrders.svelte";
+  import HallNow from "$lib/components/dashboard/HallNow.svelte";
   import { createGetInsightsQuery } from "$lib/queries/insights-queries";
-  import type {
-    RestaurantInsights,
-    PlatformInsights,
-  } from "$lib/types/insights";
+  import { createGetTablesQuery } from "$lib/queries/seating-queries";
+  import { createGetEbarimtConfigQuery } from "$lib/queries/restaurants/restaurant-ebarimt-queries";
+  import type { RestaurantInsights, PlatformInsights } from "$lib/types/insights";
+  import { TableStatus } from "$lib/types/seating";
   import { sessionStore } from "$lib/stores/sessionStore";
+  import { formatDate, formatNumber, formatPrice } from "$lib/utils/formatters";
 
-  // Fetch insights data with 30 days default
-  const insightsQuery = createGetInsightsQuery({ days: 30 });
+  const today = new Date();
+  const PERIODS = [
+    { label: "Өнөөдөр", days: 1, compare: "өчигдрөөс", meta: "Өнөөдрийн" },
+    { label: "7 хоног", days: 7, compare: "өмнөх 7 хоногоос", meta: "7 хоногийн" },
+    { label: "30 хоног", days: 30, compare: "өмнөх 30 хоногоос", meta: "30 хоногийн" },
+    { label: "Энэ сар", days: today.getDate(), compare: "өмнөх ижил үеэс", meta: "Энэ сарын" },
+  ];
+  let period = PERIODS[1];
+  const filters = writable({ days: period.days });
+  $: filters.set({ days: period.days });
 
-  // Reactive data based on insights
-  $: insights = $insightsQuery.data as
-    | RestaurantInsights
-    | PlatformInsights
-    | undefined;
+  const insightsQuery = createGetInsightsQuery(filters);
+  $: insights = $insightsQuery.data as RestaurantInsights | PlatformInsights | undefined;
   $: isAdmin = $sessionStore.user?.role_name === "admin";
+  $: o = insights ? ("platform_order_insights" in insights ? insights.platform_order_insights : insights.order_insights) : undefined;
 
-  // Modal state management
-  let isOrdersModalOpen = false;
-  let isCustomersModalOpen = false;
+  // API has no AOV growth; derive it from revenue and order growth: prevAOV = (R/(1+r)) / (O/(1+o)).
+  $: aovGrowth = o && o.order_growth_percentage > -100
+    ? ((1 + o.revenue_growth_percentage / 100) / (1 + o.order_growth_percentage / 100) - 1) * 100
+    : null;
 
-  function openOrdersModal() {
-    isOrdersModalOpen = true;
-  }
+  const tablesQuery = createGetTablesQuery();
+  $: tables = isAdmin ? [] : ($tablesQuery.data ?? []);
+  $: free = tables.filter((t) => t.status === TableStatus.Available).length;
 
-  function closeOrdersModal() {
-    isOrdersModalOpen = false;
-  }
+  // Queries must be created during init; the layout has already put the user in the store by then.
+  const ebarimtQuery = createGetEbarimtConfigQuery(
+    get(sessionStore).user?.role_name === "restaurant" ? get(sessionStore).user?.restaurant?.id : undefined,
+  );
+  $: ebarimtOff = $ebarimtQuery.data && !$ebarimtQuery.data.ebarimt_enabled;
 
-  function openCustomersModal() {
-    isCustomersModalOpen = true;
-  }
+  $: topItems = (insights?.top_menu_items ?? []).slice(0, 5);
+  $: topMax = Math.max(1, ...topItems.map((i) => i.total_orders));
+  $: rankings = insights && "restaurant_rankings" in insights ? insights.restaurant_rankings.slice(0, 5) : [];
 
-  function closeCustomersModal() {
-    isCustomersModalOpen = false;
-  }
-
-  $: headerCards = getHeaderCards(insights);
-
-  function getHeaderCards(
-    insights: RestaurantInsights | PlatformInsights | undefined,
-  ): DashboardHeaderCardData[] {
-    if (!insights) {
-      return [
-        {
-          title: "Нийт орлого",
-          value: 0,
-          percentageChange: 0,
-          isPositive: true,
-          icon: "DollarSign",
-        },
-        {
-          title: "Нийт захиалга",
-          value: 0,
-          percentageChange: 0,
-          isPositive: true,
-          icon: "ShoppingCart",
-        },
-        {
-          title: "Дундаж захиалгын үнэ",
-          value: 0,
-          percentageChange: 0,
-          isPositive: true,
-          icon: "TrendingUp",
-        },
-      ];
-    }
-
-    const orderInsights =
-      "platform_order_insights" in insights
-        ? insights.platform_order_insights
-        : insights.order_insights;
-
-    return [
-      {
-        title: "Нийт орлого",
-        value: orderInsights.total_revenue,
-        percentageChange: orderInsights.revenue_growth_percentage,
-        isPositive: orderInsights.revenue_growth_percentage >= 0,
-        icon: "DollarSign",
-      },
-      {
-        title: "Нийт захиалга",
-        value: orderInsights.total_orders,
-        percentageChange: orderInsights.order_growth_percentage,
-        isPositive: orderInsights.order_growth_percentage >= 0,
-        icon: "ShoppingCart",
-      },
-      {
-        title: "Дундаж захиалгын үнэ",
-        value: Math.round(orderInsights.average_order_value),
-        percentageChange: orderInsights.customer_growth_percentage,
-        isPositive: orderInsights.customer_growth_percentage >= 0,
-        icon: "TrendingUp",
-      },
-    ];
-  }
-
-  $: salesChartData = getSalesChartData(insights);
-
-  function getSalesChartData(
-    insights: RestaurantInsights | PlatformInsights | undefined,
-  ): SalesChartData {
-    if (
-      !insights ||
-      !insights.time_series_data ||
-      insights.time_series_data.length === 0
-    ) {
-      return {
-        labels: ["Өгөгдөл байхгүй"],
-        datasets: [
-          {
-            label: "Борлуулалт",
-            data: [0],
-            borderColor: "rgb(75, 192, 192)",
-            backgroundColor: "rgba(75, 192, 192, 0.5)",
-            fill: false,
-            tension: 0.1,
-          },
-        ],
-      };
-    }
-
-    const sortedData = insights.time_series_data.sort(
-      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-    );
-
-    return {
-      labels: sortedData.map((item) => {
-        const date = new Date(item.date);
-        return `${date.getMonth() + 1}/${date.getDate()}`;
-      }),
-      datasets: [
-        {
-          label: "Борлуулалт",
-          data: sortedData.map((item) => item.revenue),
-          borderColor: "rgb(75, 192, 192)",
-          backgroundColor: "rgba(75, 192, 192, 0.5)",
-          fill: false,
-          tension: 0.1,
-        },
-      ],
-    };
-  }
-
-  $: orderItems = getOrderItems(insights);
-
-  function getOrderItems(
-    insights: RestaurantInsights | PlatformInsights | undefined,
-  ): OrderItem[] {
-    if (
-      !insights ||
-      !insights.top_menu_items ||
-      insights.top_menu_items.length === 0
-    ) {
-      return [];
-    }
-
-    return insights.top_menu_items.map((item, index) => ({
-      id: index + 1,
-      name: item.item_name,
-      restaurant: item.restaurant_name,
-      orderCount: item.total_orders,
-      imageUrl: item.item_image || "/guide/pictures/new-menu-item.png",
-    }));
-  }
-
-  $: restaurantPerformanceData = getRestaurantPerformanceData(insights);
-
-  function getRestaurantPerformanceData(
-    insights: RestaurantInsights | PlatformInsights | undefined,
-  ): RestaurantPerformanceData[] {
-    if (
-      !insights ||
-      !("restaurant_rankings" in insights) ||
-      !insights.restaurant_rankings ||
-      insights.restaurant_rankings.length === 0
-    ) {
-      return [];
-    }
-
-    const colors = [
-      "#4CAF50",
-      "#FFC107",
-      "#FF5722",
-      "#2196F3",
-      "#9C27B0",
-      "#FF9800",
-      "#795548",
-      "#607D8B",
-    ];
-
-    return insights.restaurant_rankings
-      .slice(0, 8)
-      .map((restaurant, index) => ({
-        name: restaurant.restaurant_name,
-        percentage: Math.round(restaurant.revenue_percentage),
-        color: colors[index % colors.length],
-      }));
-  }
-
-  $: userActivities = getUserActivities(insights);
-
-  function getUserActivities(
-    insights: RestaurantInsights | PlatformInsights | undefined,
-  ): UserActivity[] {
-    if (
-      !insights ||
-      !insights.top_customers ||
-      insights.top_customers.length === 0
-    ) {
-      return [];
-    }
-
-    return insights.top_customers.map((customer) => ({
-      id: customer.user_id,
-      name: customer.name,
-      email: customer.email,
-      restaurant: customer.favorite_restaurant,
-      activityCount: customer.total_orders,
-      location: "Улаанбаатар", // Default location since not provided by API
-      avatarUrl:
-        customer.avatar ||
-        "https://via.placeholder.com/150x150/cccccc/666666?text=Avatar",
-    }));
-  }
+  $: rangeText = period.days === 1
+    ? formatDate(today)
+    : `${formatDate(new Date(+today - (period.days - 1) * 86400000))} – ${formatDate(today).slice(5)}`;
+  const weekday = ["Ням", "Даваа", "Мягмар", "Лхагва", "Пүрэв", "Баасан", "Бямба"][today.getDay()];
 </script>
 
 <svelte:head>
-  <title>Тойм дэлгэц | Qpick</title>
+  <title>Хяналтын самбар | Tomah</title>
 </svelte:head>
 
-<div class="min-h-screen bg-gray-50">
-  <!-- Header Section -->
-  <div class="bg-white border-b border-gray-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="py-6">
-        <h1 class="text-3xl font-bold text-gray-900">Тойм дэлгэц</h1>
-        <p class="mt-1 text-sm text-gray-500">Таны бизнесийн ерөнхий тойм</p>
-      </div>
+<div class="flex flex-col gap-6">
+  <PageHeader title="Хяналтын самбар" description="{weekday} гараг, {formatDate(today)} · {period.meta} борлуулалт">
+    <div class="q-seg" role="group" aria-label="Хугацаа">
+      {#each PERIODS as p}
+        <button type="button" aria-pressed={p === period} on:click={() => (period = p)}>{p.label}</button>
+      {/each}
     </div>
+  </PageHeader>
+
+  {#if ebarimtOff}
+    <div class="q-notice q-notice--warning">
+      <TriangleAlert size={20} strokeWidth={1.75} aria-hidden="true" />
+      <p class="flex-1"><strong>E-barimt идэвхгүй байна</strong>Захиалгын НӨАТ-ын баримт үүсэхгүй. Регистрийн дугаар, дүүргийн кодоо оруулж идэвхжүүлнэ үү.</p>
+      <a class="q-link self-center" href="{base}/ebarimt">Тохируулах<ArrowRight aria-hidden="true" /></a>
+    </div>
+  {/if}
+
+  {#if $insightsQuery.error}
+    <div class="q-notice q-notice--danger">
+      <TriangleAlert size={20} strokeWidth={1.75} aria-hidden="true" />
+      <p><strong>Мэдээлэл ачаалж чадсангүй</strong>{$insightsQuery.error.message}</p>
+    </div>
+  {/if}
+
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-6">
+    {#if !o}
+      {#each Array(4) as _}<div class="q-card q-stat"><span class="q-skel w-1/3"></span><span class="q-skel h-9 w-2/3"></span><span class="q-skel w-1/2"></span></div>{/each}
+    {:else}
+      <StatCard label="Орлого" icon={Wallet} value={formatPrice(o.total_revenue)} delta={o.revenue_growth_percentage} compareLabel={period.compare} />
+      <StatCard label="Захиалга" icon={ShoppingBag} value={formatNumber(o.total_orders)} delta={o.order_growth_percentage} compareLabel={period.compare} />
+      <StatCard label="Дундаж захиалга" icon={ReceiptText} value={formatPrice(Math.round(o.average_order_value))} delta={aovGrowth} compareLabel={period.compare} />
+      {#if isAdmin && insights && "total_restaurants" in insights}
+        <StatCard label="Ресторан" icon={Store} value={formatNumber(insights.total_restaurants)} note="Платформд бүртгэлтэй" />
+      {:else}
+        <StatCard
+          label="Сул ширээ"
+          icon={Armchair}
+          value={tables.length ? `${free} / ${tables.length}` : "–"}
+          note={tables.length
+            ? `Одоо ${tables.filter((t) => t.status === TableStatus.Occupied).length} эзлэгдсэн, ${tables.filter((t) => t.status === TableStatus.Reserved).length} захиалгатай`
+            : "Ширээ бүртгэгдээгүй"}
+        />
+      {/if}
+    {/if}
   </div>
 
-  <!-- Main Content -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    {#if $insightsQuery.isLoading}
-      <div class="flex items-center justify-center h-64">
-        <CircularLoader size="xl" color="gray" />
-      </div>
-    {:else if $insightsQuery.error}
-      <div
-        class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6"
-      >
-        <strong>Алдаа гарлаа:</strong>
-        {$insightsQuery.error.message}
-      </div>
-    {:else}
-      <!-- Header Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        {#each headerCards as card (card.title)}
-          <DashboardHeaderCard data={card} />
-        {/each}
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        <!-- Sales Chart -->
-        <div class="lg:col-span-2">
-          <SalesChart data={salesChartData} />
+  <div class="flex flex-wrap items-stretch gap-6">
+    <div class="flex min-w-0 flex-[2_1_560px] flex-col">
+      <section class="q-card flex-1">
+        <div class="q-card__head">
+          <div><h2 class="q-card__title">Борлуулалт</h2><p class="q-card__meta">{rangeText} · өдрөөр</p></div>
+          <a class="q-link" href="{base}/report">Тайлан харах<ArrowRight aria-hidden="true" /></a>
         </div>
-
-        <!-- Order List -->
-        <div>
-          <OrderList
-            orders={orderItems.slice(0, 3)}
-            onShowAll={openOrdersModal}
-          />
+        <div class="q-card__body">
+          {#if !o}
+            <span class="q-skel h-[260px] rounded-lg"></span>
+          {:else if !insights?.time_series_data?.length}
+            <p class="py-16 text-center text-ink-muted">Энэ хугацаанд борлуулалт бүртгэгдээгүй байна.</p>
+          {:else}
+            <div class="mb-5 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+              <span class="num text-[28px] leading-[34px] font-bold tracking-[-0.02em]">{formatPrice(o.total_revenue)}</span>
+            </div>
+            <RevenueBars data={insights.time_series_data} />
+          {/if}
         </div>
+      </section>
+    </div>
+    {#if !isAdmin}
+      <div class="flex min-w-0 flex-[1_1_320px] flex-col"><ActiveOrders /></div>
+    {/if}
+  </div>
+
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(min(420px,100%),1fr))] gap-6">
+    <section class="q-card">
+      <div class="q-card__head">
+        <div><h2 class="q-card__title">Шилдэг хоолнууд</h2><p class="q-card__meta">{period.meta} захиалгын тоогоор</p></div>
+        {#if !isAdmin}<a class="q-link" href="{base}/menu">Цэс<ArrowRight aria-hidden="true" /></a>{/if}
       </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {#if isAdmin}
-          <!-- Restaurant Performance Chart - Admin only -->
-          <div class="lg:col-span-2">
-            <RestaurantPerformanceChart data={restaurantPerformanceData} />
-          </div>
-
-          <!-- User Activity List -->
-          <div>
-            <UserActivityList
-              users={userActivities.slice(0, 4)}
-              onShowAll={openCustomersModal}
-            />
-          </div>
+      <div class="q-card__body">
+        {#if !o}
+          {#each Array(5) as _}<div class="mb-4 flex items-center gap-3"><span class="q-skel h-11 w-11 rounded-lg"></span><span class="q-skel flex-1"></span></div>{/each}
+        {:else if topItems.length === 0}
+          <p class="py-6 text-center text-ink-muted">Энэ хугацаанд захиалга алга.</p>
         {:else}
-          <!-- User Activity List - Full width for restaurant users -->
-          <div class="lg:col-span-3">
-            <UserActivityList
-              users={userActivities.slice(0, 4)}
-              onShowAll={openCustomersModal}
-            />
+          <div class="grid gap-4">
+            {#each topItems as item}
+              <div class="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-3">
+                <Thumb name={item.item_name} src={item.item_image} />
+                <div class="min-w-0">
+                  <div class="flex justify-between gap-2">
+                    <b class="truncate">{item.item_name}{#if isAdmin}<span class="ml-2 text-[13px] font-medium text-ink-muted">{item.restaurant_name}</span>{/if}</b>
+                    <span class="num text-[13px] text-ink-muted">{formatNumber(item.total_orders)} порц</span>
+                  </div>
+                  <div class="mt-2 h-1.5 rounded-full bg-sunken"><div class="h-1.5 rounded-full bg-chart-primary" style="width: {(item.total_orders / topMax) * 100}%"></div></div>
+                </div>
+              </div>
+            {/each}
           </div>
         {/if}
       </div>
+    </section>
+
+    {#if isAdmin}
+      <section class="q-card">
+        <div class="q-card__head">
+          <div><h2 class="q-card__title">Шилдэг ресторанууд</h2><p class="q-card__meta">{period.meta} орлогоор</p></div>
+          <a class="q-link" href="{base}/restaurants">Ресторанууд<ArrowRight aria-hidden="true" /></a>
+        </div>
+        <div class="q-card__body">
+          {#if rankings.length === 0}
+            <p class="py-6 text-center text-ink-muted">Энэ хугацаанд захиалга алга.</p>
+          {:else}
+            <div class="grid gap-4">
+              {#each rankings as r}
+                <div class="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3">
+                  <Thumb name={r.restaurant_name} src={r.restaurant_logo} />
+                  <div class="min-w-0">
+                    <div class="flex justify-between gap-2"><b class="truncate">{r.restaurant_name}</b><span class="num text-[13px] text-ink-muted">{formatNumber(r.total_orders)} захиалга</span></div>
+                    <div class="mt-2 h-1.5 rounded-full bg-sunken"><div class="h-1.5 rounded-full bg-chart-primary" style="width: {Math.min(100, r.revenue_percentage)}%"></div></div>
+                  </div>
+                  <b class="num min-w-[88px] text-right">{formatPrice(r.total_revenue)}</b>
+                </div>
+              {/each}
+            </div>
+          {/if}
+        </div>
+      </section>
+    {:else}
+      <HallNow {tables} loading={$tablesQuery.isLoading} />
     {/if}
   </div>
 </div>
-
-<!-- Modals -->
-<DataModal
-  isOpen={isOrdersModalOpen}
-  onClose={closeOrdersModal}
-  title="Бүх захиалгын тоо"
-  type="orders"
-  orders={orderItems}
-/>
-
-<DataModal
-  isOpen={isCustomersModalOpen}
-  onClose={closeCustomersModal}
-  title="Бүх үйлчлүүлэгчид"
-  type="customers"
-  customers={userActivities}
-/>

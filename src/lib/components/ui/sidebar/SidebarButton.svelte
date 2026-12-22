@@ -32,10 +32,10 @@
   <a
     {href}
     class="{baseClasses} {isActive
-      ? 'bg-gray-100 text-blue-500'
+      ? 'bg-sunken text-info'
       : isNavigatingTo
-        ? 'bg-gray-50 text-blue-500 opacity-70'
-        : 'text-black hover:bg-gray-50 hover:text-gray-600'}"
+        ? 'bg-sunken text-info opacity-70'
+        : 'text-black hover:bg-hover hover:text-ink-muted'}"
   >
     {#if isNavigatingTo}
       <svg
@@ -64,7 +64,7 @@
     {label}
     {#if isActive}
       <div
-        class="absolute right-0 top-0 h-full w-1 bg-primary-blue rounded-full"
+        class="absolute right-0 top-0 h-full w-1 bg-action rounded-full"
       ></div>
     {/if}
   </a>

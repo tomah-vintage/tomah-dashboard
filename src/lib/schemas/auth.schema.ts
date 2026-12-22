@@ -6,16 +6,16 @@ import { z } from 'zod';
 export const loginSchema = z.object({
   email: z
     .string()
-    .min(1, 'Email is required')
-    .email('Invalid email address')
-    .max(255, 'Email too long')
+    .min(1, 'И-мэйлээ оруулна уу')
+    .email('И-мэйл хаяг буруу байна')
+    .max(255, 'И-мэйл хэт урт байна')
     .trim()
     .toLowerCase(),
   password: z
     .string()
-    .min(1, 'Password is required')
-    .min(6, 'Password must be at least 6 characters')
-    .max(128, 'Password too long'),
+    .min(1, 'Нууц үгээ оруулна уу')
+    .min(6, 'Нууц үг дор хаяж 6 тэмдэгт байна')
+    .max(128, 'Нууц үг хэт урт байна'),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

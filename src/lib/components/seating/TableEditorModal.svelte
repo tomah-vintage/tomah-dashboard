@@ -1,7 +1,6 @@
 <script lang="ts">
   import Modal from '$lib/components/ui/modal/Modal.svelte';
   import Button from '$lib/components/ui/button/Button.svelte';
-  import { Input } from '$lib/components/ui/input'; // Import Input component
   import { TableShape, type SeatingTable } from '$lib/types/seating';
   import { createEventDispatcher } from 'svelte';
 
@@ -37,32 +36,32 @@
 </script>
 
 <Modal isOpen={open} onClose={closeModal}>
-  <h2 class="text-xl font-bold mb-4">{table ? 'Ширээ засах' : 'Шинэ ширээ нэмэх'}</h2>
+  <h2 class="q-card__title mb-5 pr-10">{table ? 'Ширээ засах' : 'Ширээ нэмэх'}</h2>
 
-  <form on:submit|preventDefault={handleSave}>
-    <div class="mb-4">
-      <label for="table_number" class="block text-sm font-medium text-gray-700">Ширээний дугаар</label>
-      <Input type="text" id="table_number" bind:value={table_number} placeholder="Жишээ нь: А1, 101" />
-    </div>
+  <form class="grid gap-4" on:submit|preventDefault={handleSave}>
+    <label class="q-field">
+      <span class="q-label">Ширээний дугаар</span>
+      <input class="q-input" type="text" bind:value={table_number} placeholder="Жишээ нь: А1, 101" required />
+    </label>
 
-    <div class="mb-4">
-      <label for="shape" class="block text-sm font-medium text-gray-700">Ширээний хэлбэр</label>
-      <select id="shape" bind:value={shape} class="mt-1 block w-full p-2 border border-gray-300 rounded-md">
-        <option value="{TableShape.Rectangle}">Тэгш өнцөгт</option>
-        <option value="{TableShape.Square}">Дөрвөлжин</option>
-        <option value="{TableShape.Circle}">Дугуй</option>
-        <option value="{TableShape.Oval}">Зууван</option>
+    <label class="q-field">
+      <span class="q-label">Хэлбэр</span>
+      <select class="q-select" bind:value={shape}>
+        <option value={TableShape.Rectangle}>Тэгш өнцөгт</option>
+        <option value={TableShape.Square}>Дөрвөлжин</option>
+        <option value={TableShape.Circle}>Дугуй</option>
+        <option value={TableShape.Oval}>Зууван</option>
       </select>
-    </div>
+    </label>
 
-    <div class="mb-4">
-      <label for="seat_capacity" class="block text-sm font-medium text-gray-700">Суудлын тоо</label>
-      <input type="number" id="seat_capacity" bind:value={seat_capacity} min="1" class="mt-1 block w-full p-2 border border-gray-300 rounded-md" />
-    </div>
+    <label class="q-field">
+      <span class="q-label">Суудлын тоо</span>
+      <input class="q-input" type="number" bind:value={seat_capacity} min="1" required />
+    </label>
 
-    <div class="flex justify-end gap-2 mt-6">
+    <div class="mt-2 flex justify-end gap-3">
       <Button type="button" variant="secondary" on:click={closeModal}>Болих</Button>
-      <Button type="submit">Хадгалах</Button>
+      <Button type="submit" variant="primary">Хадгалах</Button>
     </div>
   </form>
 </Modal>

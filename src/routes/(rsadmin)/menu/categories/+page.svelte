@@ -4,7 +4,7 @@
 </script>
 
 <svelte:head>
-  <title>Цэсний ангилал | Qpick</title>
+  <title>Ангилал | Qpick</title>
 </svelte:head>
 
 <CategoryMain restaurantId={data.user!.restaurant.id} />

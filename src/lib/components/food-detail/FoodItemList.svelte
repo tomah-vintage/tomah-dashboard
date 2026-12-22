@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { formatPrice } from "$lib/utils/formatters";
   import { Heart } from "@lucide/svelte";
   import type { MenuItem } from "$lib/types/menu";
 
@@ -27,12 +28,6 @@
     onSelect(item);
   }
 
-  function formatPrice(price: string | number): string {
-    if (typeof price === "number") {
-      return `${price.toLocaleString()}₮`;
-    }
-    return price;
-  }
 </script>
 
 <div class="space-y-2">
@@ -91,7 +86,7 @@
               <span
                 class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200"
               >
-                🥡 Савны үнэ: {item.container_price.toLocaleString()}₮
+                🥡 Савны үнэ: {formatPrice(item.container_price)}
               </span>
             </div>
           {/if}
@@ -105,7 +100,7 @@
                     ? 'bg-blue-100 text-blue-800'
                     : 'bg-gray-100 text-gray-700'}"
                 >
-                  {variant.name} - {variant.price.toLocaleString()}₮
+                  {variant.name} - {formatPrice(variant.price)}
                   {#if variant.is_default}
                     <span class="ml-1">⭐</span>
                   {/if}

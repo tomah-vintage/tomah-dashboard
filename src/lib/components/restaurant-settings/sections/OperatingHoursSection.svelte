@@ -22,10 +22,10 @@
 
 <div id="section-hours" class="scroll-mt-24">
   <div class="flex items-center mb-6">
-    <div class="w-2 h-8 bg-orange-600 rounded-sm mr-3"></div>
+    <div class="w-2 h-8 bg-warning rounded-sm mr-3"></div>
     <div>
-      <h2 class="text-xl font-semibold text-gray-900">Ажлын цаг</h2>
-      <p class="text-sm text-gray-600 mt-1">
+      <h2 class="text-xl font-semibold text-ink">Ажлын цаг</h2>
+      <p class="text-sm text-ink-muted mt-1">
         7 хоногийн ажлын цагийн хуваарийг эндээс тохируулна уу
       </p>
     </div>

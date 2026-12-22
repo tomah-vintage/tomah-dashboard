@@ -90,11 +90,11 @@
 <div class="w-full">
   <label
     for={id}
-    class="cursor-pointer w-full h-56 border-2 border-dashed border-gray-300 rounded-lg flex flex-col justify-center items-center p-8 text-center bg-gray-50 hover:bg-gray-100 transition-colors"
+    class="cursor-pointer w-full h-56 border-2 border-dashed border-line rounded-lg flex flex-col justify-center items-center p-8 text-center bg-sunken hover:bg-hover transition-colors"
   >
-    <UploadCloud class="w-12 h-12 text-gray-400 mb-4" />
-    <p class="text-lg text-gray-600 font-medium">Та бүтээгдэхүүний зураг оруулна уу</p>
-    <p class="text-sm text-gray-500 mt-2">Энд дарж зураг сонгоно уу</p>
+    <UploadCloud class="w-12 h-12 text-ink-subtle mb-4" />
+    <p class="text-lg text-ink-muted font-medium">Та бүтээгдэхүүний зураг оруулна уу</p>
+    <p class="text-sm text-ink-muted mt-2">Энд дарж зураг сонгоно уу</p>
   </label>
   <input
     type="file"
@@ -110,16 +110,16 @@
   {#if selectedFiles.length > 0 || existingImages.length > 0}
     <div class="mt-6">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-semibold text-gray-800 flex items-center">
+        <h3 class="text-base font-semibold text-ink flex items-center">
           <Image class="w-5 h-5 mr-2" />
           Сонгосон зургууд ({selectedFiles.length + existingImages.length})
         </h3>
         
         {#if showLayoutSelector}
-          <div class="flex items-center space-x-1 bg-gray-100 rounded-lg p-1">
+          <div class="flex items-center space-x-1 bg-sunken rounded-lg p-1">
             <button
               type="button"
-              class="p-2 rounded-md transition-colors {currentLayout === 'grid' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-600 hover:text-gray-800'}"
+              class="p-2 rounded-md transition-colors {currentLayout === 'grid' ? 'bg-surface shadow-[var(--shadow-card)] text-info' : 'text-ink-muted hover:text-ink'}"
               on:click={() => currentLayout = 'grid'}
               title="Сүлжээ хэлбэрээр харуулах"
             >
@@ -127,7 +127,7 @@
             </button>
             <button
               type="button"
-              class="p-2 rounded-md transition-colors {currentLayout === 'horizontal' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-600 hover:text-gray-800'}"
+              class="p-2 rounded-md transition-colors {currentLayout === 'horizontal' ? 'bg-surface shadow-[var(--shadow-card)] text-info' : 'text-ink-muted hover:text-ink'}"
               on:click={() => currentLayout = 'horizontal'}
               title="Хэвтээ хэлбэрээр харуулах"
             >
@@ -135,7 +135,7 @@
             </button>
             <button
               type="button"
-              class="p-2 rounded-md transition-colors {currentLayout === 'vertical' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-600 hover:text-gray-800'}"
+              class="p-2 rounded-md transition-colors {currentLayout === 'vertical' ? 'bg-surface shadow-[var(--shadow-card)] text-info' : 'text-ink-muted hover:text-ink'}"
               on:click={() => currentLayout = 'vertical'}
               title="Босоо хэлбэрээр харуулах"
             >
@@ -159,7 +159,7 @@
                 : currentLayout === 'vertical' 
                   ? 'w-full h-48' 
                   : 'aspect-[4/3]'} 
-              rounded-xl overflow-hidden bg-gray-100 border-2 border-gray-200 shadow-md hover:shadow-lg transition-all duration-200"
+              rounded-xl overflow-hidden bg-sunken border-2 border-line shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-pop)] transition-all duration-200"
             >
               <img
                 src={url}
@@ -171,7 +171,7 @@
             <!-- Remove button for existing images -->
             <button
               type="button"
-              class="absolute -top-3 -right-3 bg-red-500 hover:bg-red-600 text-white rounded-full p-2 opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-lg hover:shadow-xl"
+              class="absolute -top-3 -right-3 bg-danger hover:bg-danger text-on-action rounded-full p-2 opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-[var(--shadow-pop)] hover:shadow-[var(--shadow-pop)]"
               on:click={() => removeExistingImage(index)}
               aria-label="Зураг устгах"
             >
@@ -179,7 +179,7 @@
             </button>
 
             <!-- Image number indicator -->
-            <div class="absolute top-3 left-3 bg-green-500 text-white text-sm font-medium px-2 py-1 rounded-full">
+            <div class="absolute top-3 left-3 bg-success text-on-action text-sm font-medium px-2 py-1 rounded-full">
               {index + 1}
             </div>
           </div>
@@ -193,7 +193,7 @@
                 : currentLayout === 'vertical' 
                   ? 'w-full h-48' 
                   : 'aspect-[4/3]'} 
-              rounded-xl overflow-hidden bg-gray-100 border-2 border-gray-200 shadow-md hover:shadow-lg transition-all duration-200"
+              rounded-xl overflow-hidden bg-sunken border-2 border-line shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-pop)] transition-all duration-200"
             >
               <img
                 src={url}
@@ -205,7 +205,7 @@
             <!-- Remove button -->
             <button
               type="button"
-              class="absolute -top-3 -right-3 bg-red-500 hover:bg-red-600 text-white rounded-full p-2 opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-lg hover:shadow-xl"
+              class="absolute -top-3 -right-3 bg-danger hover:bg-danger text-on-action rounded-full p-2 opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-[var(--shadow-pop)] hover:shadow-[var(--shadow-pop)]"
               on:click={() => removeImage(index)}
               aria-label="Зураг устгах"
             >
@@ -214,18 +214,18 @@
 
             <!-- File info overlay -->
             <div
-              class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent text-white p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+              class="absolute inset-x-0 bottom-0 bg-surface/90 text-ink p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
             >
               <p class="font-medium truncate mb-1" title={selectedFiles[index]?.name}>
                 {selectedFiles[index]?.name}
               </p>
-              <p class="text-gray-300 text-sm">
+              <p class="text-ink-subtle text-sm">
                 {(selectedFiles[index]?.size / 1024 / 1024).toFixed(2)} MB
               </p>
             </div>
 
             <!-- Image number indicator -->
-            <div class="absolute top-3 left-3 bg-black/50 text-white text-sm font-medium px-2 py-1 rounded-full">
+            <div class="absolute top-3 left-3 bg-surface/90 text-ink text-sm font-medium px-2 py-1 rounded-full">
               {existingImages.length + index + 1}
             </div>
           </div>

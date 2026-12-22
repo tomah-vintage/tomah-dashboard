@@ -64,9 +64,9 @@
         id="{day.id}-checkbox"
         checked={!!value[day.id] && value[day.id].length > 0}
         on:change={(e) => handleDayToggle(day.id, e.target.checked)}
-        class="h-4 w-4 rounded border-gray-300 bg-gray-100 text-primary-blue focus:ring-primary-blue"
+        class="h-4 w-4 rounded border-line bg-sunken text-info focus:ring-ink"
       />
-      <label for="{day.id}-checkbox" class="w-24 text-sm text-gray-900">{day.label}</label>
+      <label for="{day.id}-checkbox" class="w-24 text-sm text-ink">{day.label}</label>
       <div class="flex flex-col space-y-2 flex-grow">
         {#if value[day.id]}
           {#each value[day.id] as timeSlot, index (index)}
@@ -81,13 +81,13 @@
                 on:change={(e) => handleTimeChange(day.id, index, 'close', e.detail)}
               />
               {#if value[day.id].length > 1}
-                <button type="button" on:click={() => removeTimeSlot(day.id, index)} class="p-1 rounded-full hover:bg-gray-200">
-                  <X class="h-4 w-4 text-gray-500" />
+                <button type="button" on:click={() => removeTimeSlot(day.id, index)} class="p-1 rounded-full hover:bg-hover">
+                  <X class="h-4 w-4 text-ink-muted" />
                 </button>
               {/if}
               {#if index === value[day.id].length - 1}
-                <button type="button" on:click={() => addTimeSlot(day.id)} class="p-1 rounded-full hover:bg-gray-200">
-                  <Plus class="h-4 w-4 text-gray-500" />
+                <button type="button" on:click={() => addTimeSlot(day.id)} class="p-1 rounded-full hover:bg-hover">
+                  <Plus class="h-4 w-4 text-ink-muted" />
                 </button>
               {/if}
             </div>

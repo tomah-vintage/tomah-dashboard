@@ -98,34 +98,26 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </svelte:head>
 
-<div class="space-y-4">
-  <div class="flex items-center justify-between">
-    <div>
-      <h3 class="text-lg font-medium text-gray-900">Байршил сонгох</h3>
-      <p class="text-sm text-gray-600">Газрын зураг дээр товшиж эсвэл marker-ийг чирж байршлаа сонгоно уу</p>
-    </div>
+<div class="grid gap-5">
+  <div class="relative">
+    <div bind:this={mapContainer} class="z-0 h-80 w-full rounded-lg border border-line bg-sunken"></div>
     <button
       type="button"
       on:click={getCurrentLocation}
-      class="px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
+      class="q-btn q-btn--secondary q-btn--sm absolute top-3 right-3 z-[500]"
     >
       Одоогийн байршил
     </button>
   </div>
-
-  <div 
-    bind:this={mapContainer}
-    class="w-full h-64 rounded-lg border border-gray-300"
-  ></div>
-
-  <div class="grid grid-cols-2 gap-4 text-sm">
-    <div class="flex items-center space-x-2">
-      <span class="text-gray-600">Өргөрөг:</span>
-      <span class="font-mono text-gray-900">{typeof latitude === 'number' ? latitude.toFixed(6) : '0.000000'}</span>
+  <p class="q-help">Зураг дээр дарж эсвэл тэмдэглэгээг чирж байршлаа сонгоно.</p>
+  <div class="q-row">
+    <div class="q-field">
+      <label class="q-label" for="map-lat">Өргөрөг</label>
+      <input class="q-input num" id="map-lat" value={typeof latitude === 'number' ? latitude.toFixed(6) : ''} disabled />
     </div>
-    <div class="flex items-center space-x-2">
-      <span class="text-gray-600">Уртраг:</span>
-      <span class="font-mono text-gray-900">{typeof longitude === 'number' ? longitude.toFixed(6) : '0.000000'}</span>
+    <div class="q-field">
+      <label class="q-label" for="map-lng">Уртраг</label>
+      <input class="q-input num" id="map-lng" value={typeof longitude === 'number' ? longitude.toFixed(6) : ''} disabled />
     </div>
   </div>
 </div>

@@ -47,13 +47,13 @@
   </div>
   
   <Input id="email" label="И-мэйл" type="email" bind:value={email} required />
-  <Input id="phone" label="Утасны дугаар" type="tel" bind:value={phone} placeholder="+976 XXXX XXXX" />
+  <Input id="phone" label="Утасны дугаар" inputmode="tel" bind:value={phone} placeholder="+976 XXXX XXXX" />
 
   {#if errorMessage}
-    <p class="text-sm text-status-error">{errorMessage}</p>
+    <p class="q-error" role="alert">{errorMessage}</p>
   {/if}
 
-  <Button type="submit" disabled={$updateStaffMutation.isPending} class="w-full">
+  <Button variant="primary" type="submit" disabled={$updateStaffMutation.isPending} class="w-full">
     {#if $updateStaffMutation.isPending}
       Шинэчилж байна...
     {:else}

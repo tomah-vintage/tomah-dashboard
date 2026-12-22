@@ -54,14 +54,14 @@
   </div>
   
   <Input id="email" label="И-мэйл" type="email" bind:value={email} required />
-  <Input id="phone" label="Утасны дугаар" type="tel" bind:value={phone} placeholder="+976 XXXX XXXX" />
+  <Input id="phone" label="Утасны дугаар" inputmode="tel" bind:value={phone} placeholder="+976 XXXX XXXX" />
   <Input id="password" label="Нууц үг" type="password" bind:value={password} required />
 
   {#if errorMessage}
-    <p class="text-sm text-status-error">{errorMessage}</p>
+    <p class="q-error" role="alert">{errorMessage}</p>
   {/if}
 
-  <Button type="submit" disabled={isLoading} class="w-full">
+  <Button variant="primary" type="submit" disabled={isLoading} class="w-full">
     {#if isLoading}
       Үүсгэж байна...
     {:else}

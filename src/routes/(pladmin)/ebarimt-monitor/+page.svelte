@@ -72,18 +72,18 @@
   <title>E-barimt хяналт | Qpick Admin</title>
 </svelte:head>
 
-<div class="min-h-screen bg-gray-50">
+<div class="min-h-screen bg-sunken">
   <!-- Header -->
-  <div class="bg-white border-b border-gray-200 shadow-sm">
+  <div class="bg-surface border-b border-line shadow-[var(--shadow-card)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="py-6 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="p-2 bg-indigo-50 rounded-lg">
-            <Receipt class="w-6 h-6 text-indigo-600" />
+          <div class="p-2 bg-info-soft rounded-lg">
+            <Receipt class="w-6 h-6 text-info" />
           </div>
           <div>
-            <h1 class="text-2xl font-bold text-gray-900">E-barimt хяналт</h1>
-            <p class="text-sm text-gray-500 mt-0.5">
+            <h1 class="text-2xl font-bold text-ink">E-barimt хяналт</h1>
+            <p class="text-sm text-ink-muted mt-0.5">
               Бүх ресторануудын VAT баримтын мэдээлэл
             </p>
           </div>
@@ -95,7 +95,7 @@
           />
           <button
             on:click={handleRefresh}
-            class="inline-flex items-center gap-2 px-3 py-2 text-sm text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            class="inline-flex items-center gap-2 px-3 py-2 text-sm text-ink-muted bg-surface border border-line rounded-lg hover:bg-hover transition-colors"
             title="Шинэчлэх"
           >
             <RefreshCw class="w-4 h-4" />

@@ -32,15 +32,15 @@
 <div class="overflow-x-auto">
   <table class="w-full border-collapse">
     <thead>
-      <tr class="border-b border-gray-200">
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Нэр</th>
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Харуулах нэр</th>
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Төрөл</th>
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Өнгө</th>
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Дүрс тэмдэг</th>
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Төлөв</th>
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Эрэмбэ</th>
-        <th class="p-4 text-right text-sm font-medium text-gray-600">Үйлдэл</th>
+      <tr class="border-b border-line">
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Нэр</th>
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Харуулах нэр</th>
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Төрөл</th>
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Өнгө</th>
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Дүрс тэмдэг</th>
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Төлөв</th>
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Эрэмбэ</th>
+        <th class="p-4 text-right text-sm font-medium text-ink-muted">Үйлдэл</th>
       </tr>
     </thead>
     <tbody>

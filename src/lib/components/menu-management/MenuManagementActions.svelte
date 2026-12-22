@@ -6,9 +6,9 @@
   let { isPending } = $props<{ isPending: boolean }>();
 </script>
 
-<div class="bg-white rounded-lg shadow p-6">
+<div class="bg-surface rounded-lg shadow p-6">
   <div class="flex justify-between items-center">
-    <div class="text-sm text-gray-600">
+    <div class="text-sm text-ink-muted">
       {#if isPending}
         <div class="flex items-center space-x-2">
           <CircularLoader size="xs" color="gray" />

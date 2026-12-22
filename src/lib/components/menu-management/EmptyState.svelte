@@ -12,10 +12,10 @@
 
 <div class="text-center py-8">
   {#if type === "no-items"}
-    <p class="text-gray-500 mb-4">Хоолны цэс олдсонгүй.</p>
+    <p class="text-ink-muted mb-4">Хоолны цэс олдсонгүй.</p>
     <Button href="/menu/new">Эхний хоол нэмэх</Button>
   {:else if type === "no-results"}
-    <p class="text-gray-500 mb-4">Шүүлтэд тохирох хоол олдсонгүй.</p>
+    <p class="text-ink-muted mb-4">Шүүлтэд тохирох хоол олдсонгүй.</p>
     <Button variant="tertiary" onclick={onClearFilters}>
       Шүүлтийг арилгах
     </Button>

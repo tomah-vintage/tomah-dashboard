@@ -1,3 +1,3 @@
-<h2 class="text-xl font-semibold text-gray-900">
+<h2 class="text-xl font-semibold text-ink">
   <slot />
 </h2>

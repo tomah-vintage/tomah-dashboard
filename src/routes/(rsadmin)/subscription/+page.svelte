@@ -1,191 +1,146 @@
 <script lang="ts">
-  import { createGetMySubscriptionQuery } from "$lib/queries/restaurant-queries";
-  import {
-    CreditCard,
-    AlertCircle,
-    CheckCircle,
-    XCircle,
-    Clock,
-    Zap,
-  } from "@lucide/svelte";
-  import { Button } from "$lib/components/ui/button";
-  import CircularLoader from "$lib/components/ui/CircularLoader.svelte";
-  import SubscriptionStatusCard from "$lib/components/subscription/SubscriptionStatusCard.svelte";
-  import SubscriptionPlanCard from "$lib/components/subscription/SubscriptionPlanCard.svelte";
-  import SubscriptionPaymentCard from "$lib/components/subscription/SubscriptionPaymentCard.svelte";
-  import SubscriptionLatestInvoice from "$lib/components/subscription/SubscriptionLatestInvoice.svelte";
-  import SubscriptionRecentInvoices from "$lib/components/subscription/SubscriptionRecentInvoices.svelte";
-  import SubscriptionCancellationAlert from "$lib/components/subscription/SubscriptionCancellationAlert.svelte";
+  import { FileText } from "@lucide/svelte";
+  import Badge from "$lib/components/ui/badge/Badge.svelte";
+  import { PageHeader } from "$lib/components/ui";
+  import { formatPrice, formatDate, formatNumber } from "$lib/utils/formatters";
+  import { createGetMySubscriptionQuery } from "$lib/queries/restaurants/restaurant-subscription-queries";
+  import type { RestaurantSubscription, SubscriptionInvoice } from "$lib/types/restaurant";
 
-  $: subscriptionQuery = createGetMySubscriptionQuery();
-  $: ({
-    data: subscriptionData,
-    isLoading,
-    isError,
-    error,
-  } = $subscriptionQuery);
-  $: subscription = subscriptionData?.subscription;
+  const subscriptionQuery = createGetMySubscriptionQuery();
+  const sub = $derived($subscriptionQuery.data?.subscription);
 
-  // Utility functions (src/routes/(rsadmin)/subscription/+page.svelte:27-91)
-  function formatRevenue(amount: number): string {
-    return new Intl.NumberFormat("mn-MN").format(amount) + "₮";
+  type Tone = "success" | "warning" | "danger" | "info" | "neutral";
+  function planStatus(s: RestaurantSubscription): { label: string; tone: Tone } {
+    const st = s.status.toLowerCase();
+    if (s.is_expired || st === "expired" || st === "canceled") return { label: "Хугацаа дууссан", tone: "danger" };
+    if (st === "past_due") return { label: "Төлбөр хэтэрсэн", tone: "danger" };
+    if (st === "trial") return { label: "Туршилт", tone: "info" };
+    if (s.is_due_soon) return { label: "Дуусах дөхсөн", tone: "warning" };
+    return { label: "Идэвхтэй", tone: "success" };
   }
-
-  function formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString("mn-MN", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
+  function invoiceStatus(i: SubscriptionInvoice): { label: string; tone: Tone } {
+    if (i.status === "paid") return { label: "Төлөгдсөн", tone: "success" };
+    if (i.is_overdue) return { label: "Хугацаа хэтэрсэн", tone: "danger" };
+    return { label: "Төлөгдөөгүй", tone: "warning" };
   }
-
-  function getSubscriptionStatusColor(status: string): string {
-    switch (status.toLowerCase()) {
-      case "active":
-        return "bg-green-100 text-green-800";
-      case "expired":
-      case "canceled":
-        return "bg-red-100 text-red-800";
-      case "trial":
-        return "bg-blue-100 text-blue-800";
-      case "past_due":
-        return "bg-yellow-100 text-yellow-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  }
-
-  function getSubscriptionStatusLabel(status: string): string {
-    switch (status.toLowerCase()) {
-      case "active":
-        return "Идэвхтэй";
-      case "expired":
-        return "Дууссан";
-      case "canceled":
-        return "Цуцлагдсан";
-      case "trial":
-        return "Туршилт";
-      case "past_due":
-        return "Хэтэрсэн";
-      default:
-        return status;
-    }
-  }
-
-  function getStatusIcon(status: string) {
-    switch (status.toLowerCase()) {
-      case "active":
-        return CheckCircle;
-      case "expired":
-      case "canceled":
-        return XCircle;
-      case "trial":
-        return Zap;
-      case "past_due":
-        return AlertCircle;
-      default:
-        return Clock;
-    }
-  }
-
-  function getInvoiceStatusColor(status: string): string {
-    return status === "paid" ? "text-green-600" : "text-red-600";
-  }
+  const DAY = 86_400_000;
+  const totalDays = $derived(sub ? Math.max(1, Math.round((+new Date(sub.end_date) - +new Date(sub.start_date)) / DAY)) : 1);
+  const leftDays = $derived(sub ? Math.max(0, sub.days_until_expiry) : 0);
+  const pct = $derived(Math.min(100, (leftDays / totalDays) * 100));
+  const invoices = $derived(sub?.recent_invoices ?? sub?.invoice_history ?? (sub?.latest_invoice ? [sub.latest_invoice] : []));
 </script>
 
 <svelte:head>
-  <title>Захиалгын төлөв | Qpick</title>
+  <title>Багц ба төлбөр | Qpick</title>
 </svelte:head>
 
-<div class="min-h-screen bg-gray-50">
-  <!-- Header Section (src/routes/(rsadmin)/subscription/+page.svelte:98-113) -->
-  <div class="bg-white border-b border-gray-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="py-6">
-        <div class="flex items-center gap-3">
-          <CreditCard class="w-8 h-8 text-blue-600" />
+<div class="flex flex-col gap-6">
+  <PageHeader title="Багц ба төлбөр" description="Tomah-ийн багц, хугацаа, төлбөрийн түүх." />
+
+  {#if $subscriptionQuery.isLoading}
+    <div class="flex flex-wrap gap-6">
+      <div class="q-skel h-72 min-w-0 flex-[2_1_520px]"></div>
+      <div class="q-skel h-72 min-w-0 flex-[1_1_300px]"></div>
+    </div>
+  {:else if $subscriptionQuery.isError}
+    <div class="q-notice q-notice--danger" role="alert">
+      <p><strong>Багцын мэдээлэл ачаалж чадсангүй</strong>{$subscriptionQuery.error?.message}</p>
+    </div>
+  {:else if !sub}
+    <section class="q-card">
+      <div class="q-empty">
+        <h3>Идэвхтэй багц алга</h3>
+        <p>{$subscriptionQuery.data?.message || "Багц идэвхжмэгц хугацаа, төлбөрийн мэдээлэл энд харагдана."}</p>
+      </div>
+    </section>
+  {:else}
+    {@const status = planStatus(sub)}
+    {#if sub.cancel_at_period_end}
+      <div class="q-notice q-notice--warning">
+        <p><strong>Багц цуцлагдана</strong>Таны багц {formatDate(sub.end_date)}-нд дуусаад сунгагдахгүй.</p>
+      </div>
+    {/if}
+
+    <div class="flex flex-wrap items-stretch gap-6">
+      <section class="q-card min-w-0 flex-[2_1_520px]">
+        <div class="q-card__head">
+          <div><h2 class="q-card__title">Одоогийн багц</h2></div>
+          <Badge tone={status.tone}>{status.label}</Badge>
+        </div>
+        <div class="q-card__body grid gap-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <b class="block text-[28px] leading-[34px]">{sub.plan.name}</b>
+              {#if sub.plan.description}<span class="muted">{sub.plan.description}</span>{/if}
+            </div>
+            <div class="text-right">
+              <span class="num text-[32px] font-bold leading-[38px]">{formatPrice(sub.plan.price)}</span>
+              <span class="muted"> / {sub.plan.interval === "yearly" ? "жил" : "сар"}</span>
+            </div>
+          </div>
           <div>
-            <h1 class="text-3xl font-bold text-gray-900">Захиалгын төлөв</h1>
-            <p class="mt-1 text-sm text-gray-500">
-              Таны рестораны захиалгын төлөвийн мэдээлэл
-            </p>
+            <div class="mb-2 flex justify-between gap-3">
+              <b>{formatNumber(leftDays)} хоног үлдсэн</b>
+              <span class="muted num">{formatNumber(totalDays)} хоногоос</span>
+            </div>
+            <div class="h-2 rounded bg-sunken">
+              <div
+                class="h-2 rounded {status.tone === 'success' ? 'bg-success' : status.tone === 'warning' ? 'bg-warning' : 'bg-danger'}"
+                style="width: {pct}%"
+              ></div>
+            </div>
+          </div>
+          <div class="q-row gap-4">
+            <div><span class="q-label block text-ink-muted">Эхэлсэн</span><b class="num">{formatDate(sub.start_date)}</b></div>
+            <div><span class="q-label block text-ink-muted">Дуусах</span><b class="num">{formatDate(sub.end_date)}</b></div>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
+      </section>
 
-  <!-- Main Content (src/routes/(rsadmin)/subscription/+page.svelte:115-396) -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="max-w-4xl mx-auto space-y-6">
-      {#if isLoading}
-        <div class="flex items-center justify-center py-12">
-          <CircularLoader size="md" color="blue" />
-          <span class="ml-3 text-gray-600">Ачааллаж байна...</span>
+      <section class="q-card min-w-0 flex-[1_1_300px]">
+        <div class="q-card__head"><div><h2 class="q-card__title">Төлбөрийн хураангуй</h2></div></div>
+        <div class="q-card__body">
+          <div class="flex justify-between gap-3 py-3">
+            <span class="muted">Нийт төлсөн</span><b class="num">{formatPrice(sub.payment_summary.total_paid)}</b>
+          </div>
+          <div class="flex justify-between gap-3 border-t border-line py-3">
+            <span class="muted">Үлдэгдэл</span>
+            <b class="num" class:text-danger={sub.payment_summary.outstanding_amount > 0}>{formatPrice(sub.payment_summary.outstanding_amount)}</b>
+          </div>
+          <div class="flex justify-between gap-3 border-t border-line py-3">
+            <span class="muted">Хугацаа хэтэрсэн</span>
+            <b class="num" class:text-danger={sub.payment_summary.overdue_invoices_count > 0}>{sub.payment_summary.overdue_invoices_count} нэхэмжлэх</b>
+          </div>
         </div>
-      {:else if isError}
-        <div class="bg-white rounded-lg shadow-sm p-6 text-center">
-          <AlertCircle class="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <p class="text-red-600 text-lg font-medium">Алдаа гарлаа</p>
-          <p class="text-gray-600">{error?.message || "Тодорхойгүй алдаа"}</p>
-        </div>
-      {:else if !subscription}
-        <div class="bg-white rounded-lg shadow-sm p-6 text-center">
-          <CreditCard class="w-12 h-12 text-gray-400 mx-auto mb-4" />
-          <h3 class="text-lg font-medium text-gray-900 mb-2">
-            Захиалгын төлөв олдсонгүй
-          </h3>
-          <p class="text-gray-600 mb-4">
-            {subscriptionData?.message ||
-              "Танд идэвхтэй захиалгын төлөв байхгүй байна."}
-          </p>
-          <Button class="bg-blue-600 hover:bg-blue-700">
-            Захиалгын төлөв эхлүүлэх
-          </Button>
+      </section>
+    </div>
+
+    <section class="q-card">
+      <div class="q-card__head"><div><h2 class="q-card__title">Нэхэмжлэх</h2><p class="q-card__meta">Төлбөрийн түүх</p></div></div>
+      {#if invoices.length}
+        <div class="overflow-x-auto">
+          <table class="q-table">
+            <thead><tr><th>Дугаар</th><th class="text-right">Дүн</th><th>Төлөх огноо</th><th>Төлөв</th></tr></thead>
+            <tbody>
+              {#each invoices as inv (inv.id)}
+                {@const s = invoiceStatus(inv)}
+                <tr>
+                  <td class="num">{inv.invoice_number}</td>
+                  <td class="num text-right">{formatPrice(inv.amount_due)}</td>
+                  <td class="num text-ink-muted">{formatDate(inv.due_date)}</td>
+                  <td><Badge tone={s.tone}>{s.label}</Badge></td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
         </div>
       {:else}
-        <!-- Subscription Overview (src/routes/(rsadmin)/subscription/+page.svelte:144-278) -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <SubscriptionStatusCard
-            {subscription}
-            {getStatusIcon}
-            {getSubscriptionStatusColor}
-            {getSubscriptionStatusLabel}
-            {formatDate}
-          />
-
-          <SubscriptionPlanCard
-            {subscription}
-            {formatRevenue}
-            {formatDate}
-          />
-
-          <SubscriptionPaymentCard {subscription} {formatRevenue} />
+        <div class="q-empty">
+          <span class="q-empty__icon"><FileText size={20} strokeWidth={1.75} /></span>
+          <h3>Нэхэмжлэх хараахан алга</h3>
+          <p>Нэхэмжлэх үүсмэгц энд харагдана.</p>
         </div>
-
-        <!-- Latest Invoice (src/routes/(rsadmin)/subscription/+page.svelte:280-320) -->
-        <SubscriptionLatestInvoice
-          latestInvoice={subscription.latest_invoice}
-          {formatRevenue}
-          {formatDate}
-          {getInvoiceStatusColor}
-        />
-
-        <!-- Recent Invoices (src/routes/(rsadmin)/subscription/+page.svelte:322-377) -->
-        <SubscriptionRecentInvoices
-          recentInvoices={subscription.recent_invoices}
-          {formatRevenue}
-          {formatDate}
-        />
-
-        <!-- Cancellation Info (src/routes/(rsadmin)/subscription/+page.svelte:379-393) -->
-        {#if subscription.cancel_at_period_end}
-          <SubscriptionCancellationAlert
-            endDate={subscription.end_date}
-            {formatDate}
-          />
-        {/if}
       {/if}
-    </div>
-  </div>
+    </section>
+  {/if}
 </div>

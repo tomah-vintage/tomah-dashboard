@@ -9,7 +9,7 @@
 
 <div class="space-y-4">
   <div>
-    <label for="highlight-name" class="block text-sm font-medium text-gray-700 mb-1">
+    <label for="highlight-name" class="block text-sm font-medium text-ink-muted mb-1">
       Нэр *
     </label>
     <Input
@@ -19,11 +19,11 @@
       bind:value={form.name}
       required
     />
-    <p class="text-xs text-gray-500 mt-1">Онцлохын давтагдашгүй тэмдэглэгээ (жижиг үсэг, зай байхгүй)</p>
+    <p class="text-[13px] text-ink-muted mt-1">Онцлохын давтагдашгүй тэмдэглэгээ (жижиг үсэг, зай байхгүй)</p>
   </div>
 
   <div>
-    <label for="highlight-display-name" class="block text-sm font-medium text-gray-700 mb-1">
+    <label for="highlight-display-name" class="block text-sm font-medium text-ink-muted mb-1">
       Харуулах нэр *
     </label>
     <Input
@@ -33,17 +33,17 @@
       bind:value={form.display_name}
       required
     />
-    <p class="text-xs text-gray-500 mt-1">Хэрэглэгчдэд харагдах нэр</p>
+    <p class="text-[13px] text-ink-muted mt-1">Хэрэглэгчдэд харагдах нэр</p>
   </div>
 
   <div>
-    <label for="highlight-type" class="block text-sm font-medium text-gray-700 mb-1">
+    <label for="highlight-type" class="block text-sm font-medium text-ink-muted mb-1">
       Онцлохын төрөл *
     </label>
     <select
       id="highlight-type"
       bind:value={form.highlight_type}
-      class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+      class="w-full px-3 py-2 border border-line rounded-md focus:ring-ink focus:border-ink"
       required
     >
       {#each HIGHLIGHT_TYPES as type (type.value)}
@@ -52,14 +52,14 @@
     </select>
     {#each HIGHLIGHT_TYPES as type (type.value)}
       {#if form.highlight_type === type.value}
-        <p class="text-xs text-gray-500 mt-1">{type.description}</p>
+        <p class="text-[13px] text-ink-muted mt-1">{type.description}</p>
       {/if}
     {/each}
   </div>
 
   <div class="grid grid-cols-2 gap-4">
     <div>
-      <label for="highlight-color" class="block text-sm font-medium text-gray-700 mb-1">
+      <label for="highlight-color" class="block text-sm font-medium text-ink-muted mb-1">
         Өнгө *
       </label>
       <div class="flex items-center space-x-2">
@@ -67,7 +67,7 @@
           id="highlight-color"
           type="color"
           bind:value={form.color}
-          class="w-12 h-10 border border-gray-300 rounded cursor-pointer"
+          class="w-12 h-10 border border-line rounded cursor-pointer"
           required
         />
         <Input
@@ -78,11 +78,11 @@
           required
         />
       </div>
-      <p class="text-xs text-gray-500 mt-1">Онцлохын шошгоны Hex өнгөний код</p>
+      <p class="text-[13px] text-ink-muted mt-1">Онцлохын шошгоны Hex өнгөний код</p>
     </div>
 
     <div>
-      <label for="highlight-order" class="block text-sm font-medium text-gray-700 mb-1">
+      <label for="highlight-order" class="block text-sm font-medium text-ink-muted mb-1">
         Эрэмбийн дугаар
       </label>
       <Input
@@ -92,12 +92,12 @@
         min="0"
         placeholder="0"
       />
-      <p class="text-xs text-gray-500 mt-1">Бага тоо эхэнд харагдана</p>
+      <p class="text-[13px] text-ink-muted mt-1">Бага тоо эхэнд харагдана</p>
     </div>
   </div>
 
   <div>
-    <label for="highlight-icon" class="block text-sm font-medium text-gray-700 mb-1">
+    <label for="highlight-icon" class="block text-sm font-medium text-ink-muted mb-1">
       Дүрс тэмдэг (заавал биш)
     </label>
     <Input
@@ -106,7 +106,7 @@
       placeholder="од, зүрх, дөл (дүрс тэмдгийн нэр эсвэл класс)"
       bind:value={form.icon}
     />
-    <p class="text-xs text-gray-500 mt-1">Онцлохын дүрс тэмдгийн нэр эсвэл CSS класс</p>
+    <p class="text-[13px] text-ink-muted mt-1">Онцлохын дүрс тэмдгийн нэр эсвэл CSS класс</p>
   </div>
 
   <div>
@@ -114,10 +114,10 @@
       <input
         type="checkbox"
         bind:checked={form.is_active}
-        class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+        class="w-4 h-4 text-info border-line rounded focus:ring-ink"
       />
-      <span class="text-sm font-medium text-gray-700">Идэвхтэй</span>
+      <span class="text-sm font-medium text-ink-muted">Идэвхтэй</span>
     </label>
-    <p class="text-xs text-gray-500 mt-1">Зөвхөн идэвхтэй онцлох хэрэглэгчдэд харагдана</p>
+    <p class="text-[13px] text-ink-muted mt-1">Зөвхөн идэвхтэй онцлох хэрэглэгчдэд харагдана</p>
   </div>
 </div>

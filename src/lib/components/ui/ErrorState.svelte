@@ -1,12 +1,10 @@
 <script lang="ts">
   export let title: string = 'Алдаа гарлаа';
   export let message: string;
-  export let containerClass: string = 'bg-white rounded-lg border border-red-200 p-6';
+  /** Extra classes only; the notice styles itself. */
+  export let containerClass: string = '';
 </script>
 
-<div class={containerClass}>
-  <div class="text-center">
-    <p class="text-red-600 font-medium">{title}</p>
-    <p class="text-red-500 text-sm mt-1">{message}</p>
-  </div>
+<div class="q-notice q-notice--danger {containerClass}" role="alert">
+  <p><strong>{title}</strong> {message}</p>
 </div>

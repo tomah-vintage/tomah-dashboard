@@ -24,13 +24,13 @@
 <div class="overflow-x-auto">
   <table class="w-full border-collapse">
     <thead>
-      <tr class="border-b border-gray-200">
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Зураг</th>
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Нэр</th>
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Тайлбар</th>
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Үүссэн</th>
-        <th class="p-4 text-left text-sm font-medium text-gray-600">Засварласан</th>
-        <th class="p-4 text-right text-sm font-medium text-gray-600">Үйлдэл</th>
+      <tr class="border-b border-line">
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Зураг</th>
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Нэр</th>
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Тайлбар</th>
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Үүссэн</th>
+        <th class="p-4 text-left text-sm font-medium text-ink-muted">Засварласан</th>
+        <th class="p-4 text-right text-sm font-medium text-ink-muted">Үйлдэл</th>
       </tr>
     </thead>
     <tbody>

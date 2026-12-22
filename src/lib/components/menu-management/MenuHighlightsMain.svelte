@@ -1,183 +1,155 @@
 <script lang="ts">
-  import { Search, Sparkles, Save } from "@lucide/svelte";
-  import MenuHighlightsList from "./MenuHighlightsList.svelte";
+  // design/screens/featured.html
+  import { Search, X, Star, CircleAlert } from "@lucide/svelte";
   import {
     createGetMenuItemsQuery,
+    createGetCategoriesQuery,
     createUpdateEmphasizedMenuItemsMutation,
   } from "$lib/queries/menu-queries";
-  import { useQueryClient } from '@tanstack/svelte-query';
   import { Button } from "$lib/components/ui/button";
-  import { Input } from "$lib/components/ui/input";
-  import { Pagination } from "$lib/components/ui/pagination";
+  import { PageHeader, Thumb } from "$lib/components/ui";
+  import { formatPrice } from "$lib/utils/formatters";
+  import type { MenuItem } from "$lib/types/menu";
   import toast from "svelte-french-toast";
 
-  let currentPage = 1;
-  let page_size = 50;
-  let showAll = false;
-  let searchTerm = "";
-  let selectedItems = new Set<number>();
-  let hasChanges = false;
+  const MAX = 6;
+  // shortcut: loads the first 100 dishes (API max page size), add server search if a menu outgrows that.
+  const itemsQuery = createGetMenuItemsQuery(1, 100);
+  const categoriesQuery = createGetCategoriesQuery();
+  const saveMutation = createUpdateEmphasizedMenuItemsMutation();
 
-  $: effectivePageSize = showAll ? 1000 : page_size;
-  $: menuItemsQuery = createGetMenuItemsQuery(currentPage, effectivePageSize, searchTerm);
-  $: ({ data: paginatedData, isLoading, isError, error } = $menuItemsQuery);
-  $: menuItems = paginatedData?.results || [];
+  let search = $state("");
+  let selected = $state<number[] | null>(null);
 
-  const updateEmphasizedMutation = createUpdateEmphasizedMenuItemsMutation();
-  const queryClient = useQueryClient();
+  let items = $derived(($itemsQuery.data?.results ?? []) as MenuItem[]);
+  let byId = $derived(new Map(items.map((i) => [i.id, i])));
+  let categoryName = $derived(new Map(($categoriesQuery.data ?? []).map((c) => [c.id, c.name])));
+  let picked = $derived(selected ?? items.filter((i) => i.is_emphasized).map((i) => i.id));
+  let available = $derived(items.filter((i) => i.is_available));
+  let shown = $derived(
+    search.trim() ? available.filter((i) => i.name.toLowerCase().includes(search.trim().toLowerCase())) : available,
+  );
 
-  function handlePageChange(page: number) {
-    currentPage = page;
+  function toggle(id: number) {
+    selected = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id];
   }
 
-  function handleShowAll() {
-    showAll = !showAll;
-    currentPage = 1;
-  }
-
-  function handleSearchInput(event: Event) {
-    const target = event.target as HTMLInputElement;
-    searchTerm = target.value;
-    currentPage = 1; // Reset to first page on search
-  }
-
-  function handleItemToggle(itemId: number, isEmphasized: boolean) {
-    if (isEmphasized) {
-      selectedItems.add(itemId);
-    } else {
-      selectedItems.delete(itemId);
-    }
-    selectedItems = new Set(selectedItems); // Trigger reactivity
-    hasChanges = true;
-  }
-
-  function handleSaveChanges() {
-    const menuItemIds = Array.from(selectedItems);
-
-    $updateEmphasizedMutation.mutate(
-      { menu_item_ids: menuItemIds },
+  function save() {
+    // Backend's serializer rejects an empty list, so clearing all is not possible yet.
+    if (!picked.length) return toast.error("Дор хаяж нэг хоол сонгоно уу");
+    $saveMutation.mutate(
+      { menu_item_ids: picked },
       {
         onSuccess: () => {
-          toast.success("Онцлох хоолнууд амжилттай хадгалагдлаа!");
-          hasChanges = false;
-          // Invalidate queries to refetch data
-          queryClient.invalidateQueries({ queryKey: ['menuItems'] });
+          toast.success("Онцлох хоол хадгалагдлаа");
+          selected = null;
         },
-        onError: (error: Error) => {
-          toast.error(`Алдаа гарлаа: ${error?.message || "Тодорхойгүй алдаа"}`);
-        },
-      }
+        onError: (e) => toast.error(`Хадгалж чадсангүй: ${e.message}`),
+      },
     );
-  }
-
-  // Initialize selected items when data loads
-  $: if (menuItems.length > 0) {
-    const currentlyEmphasized = menuItems
-      .filter((item: any) => item.is_emphasized)
-      .map((item: any) => item.id);
-
-    if (selectedItems.size === 0) {
-      selectedItems = new Set(currentlyEmphasized);
-    }
   }
 </script>
 
-<div class="min-h-screen bg-gray-50">
-  <!-- Header Section -->
-  <div class="bg-white border-b border-gray-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="py-6">
-        <h1 class="text-3xl font-bold text-gray-900">Онцлох хоолны цэс</h1>
-        <p class="mt-1 text-sm text-gray-500">Нүүр хуудсанд тусгайлан харагдах онцлох хоолнуудыг удирдах</p>
-      </div>
-    </div>
-  </div>
+<div class="grid gap-6">
+  <PageHeader title="Онцлох хоол" description="Хэрэглэгчийн аппын нүүрэнд тусгайлан харагдана. {MAX} хүртэл хоол сонгоно.">
+    <Button on:click={save} disabled={selected === null || $saveMutation.isPending}>
+      {$saveMutation.isPending ? "Хадгалж байна…" : "Хадгалах"}
+    </Button>
+  </PageHeader>
 
-  <!-- Main Content -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <div class="flex flex-col items-start justify-between mb-6 sm:flex-row sm:items-center gap-4">
-        <div class="flex items-center">
-          <Sparkles class="w-6 h-6 mr-2 text-yellow-500" />
-          <h2 class="text-xl font-semibold text-gray-900">Хоолны жагсаалт</h2>
-        </div>
-        <div class="flex items-center w-full space-x-2 sm:w-auto">
-          <div class="relative flex-grow">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3">
-              <Search class="w-5 h-5 text-gray-400" />
-            </span>
-            <Input
-              type="text"
-              placeholder="Хоол хайх..."
-              class="w-full py-2 pl-10 pr-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              oninput={handleSearchInput}
-            />
+  {#if $itemsQuery.isError}
+    <div class="q-notice q-notice--danger">
+      <CircleAlert aria-hidden="true" />
+      <p><strong>Хоол ачаалж чадсангүй</strong>{$itemsQuery.error?.message}</p>
+    </div>
+  {:else}
+    <div class="flex flex-wrap items-start gap-6">
+      <section class="q-card min-w-0" style="flex: 1 1 360px">
+        <div class="q-card__head">
+          <div>
+            <h2 class="q-card__title">Онцлох · {picked.length} / {MAX}</h2>
+            <p class="q-card__meta">Аппад энэ дарааллаар гарна.</p>
           </div>
-          <Button variant="secondary" onclick={handleShowAll}>
-            {showAll ? "Хуудаслах" : "Бүгдийг харах"}
-          </Button>
-          <Button
-            variant="primary"
-            disabled={!hasChanges || $updateEmphasizedMutation.isPending}
-            onclick={handleSaveChanges}
-          >
-            {#if $updateEmphasizedMutation.isPending}
-              Хадгалж байна...
-            {:else}
-              <Save class="w-4 h-4 mr-2" />
-              Хадгалах
-            {/if}
-          </Button>
         </div>
-      </div>
-
-    <div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-      <div class="flex items-center justify-between">
-        <p class="text-sm text-blue-700">
-          <Sparkles class="w-4 h-4 inline mr-1" />
-          Онцлох хоолнууд нүүр хуудсанд тусгайлан харагдана. Сонгосон хоолнуудаа
-          хадгалахыг бүү мартаарай.
-        </p>
-        {#if menuItems.length > 0}
-          <div class="text-sm text-blue-600">
-            <strong>{selectedItems.size}</strong> сонгогдсон /
-            <strong>{menuItems.length}</strong>
-            хоол
-            {#if paginatedData?.count && paginatedData.count > menuItems.length && !showAll}
-              (нийт {paginatedData.count})
+        <div class="q-card__body grid gap-3">
+          {#if $itemsQuery.isLoading}
+            {#each Array(3) as _}<div class="q-skel h-[70px]"></div>{/each}
+          {:else}
+            {#each picked as id, i (id)}
+              {@const item = byId.get(id)}
+              {#if item}
+                <div class="flex items-center gap-3 rounded-md border border-line bg-surface p-3">
+                  <span class="num w-4 font-extrabold text-ink-subtle">{i + 1}</span>
+                  <Thumb name={item.name} src={item.img_urls?.[0]} />
+                  <div class="min-w-0 flex-1">
+                    <b>{item.name}</b>
+                    <span class="q-table__sub">{item.categories.map((c) => categoryName.get(c)).filter(Boolean).join(", ")}</span>
+                  </div>
+                  <b class="num">{formatPrice(item.price)}</b>
+                  <Button variant="ghost" icon size="sm" aria-label="{item.name} онцлохоос хасах" on:click={() => toggle(id)}>
+                    <X size={20} strokeWidth={1.75} />
+                  </Button>
+                </div>
+              {/if}
+            {/each}
+            {#if picked.length < MAX}
+              <div class="flex h-[70px] items-center justify-center rounded-md border-[1.5px] border-dashed border-line-strong text-sm font-semibold text-ink-subtle">
+                Баруун талаас хоол сонгоно уу
+              </div>
             {/if}
+          {/if}
+        </div>
+      </section>
+
+      <section class="q-card min-w-0" style="flex: 2 1 520px">
+        <div class="q-card__head">
+          <div>
+            <h2 class="q-card__title">Цэснээс сонгох</h2>
+            <p class="q-card__meta">Идэвхтэй {available.length} хоол</p>
           </div>
-        {/if}
-      </div>
+          <div class="q-affix q-affix--start q-toolbar__search">
+            <span class="q-affix__start"><Search aria-hidden="true" /></span>
+            <input class="q-input" type="search" placeholder="Хоол хайх" aria-label="Хоол хайх" bind:value={search} />
+          </div>
+        </div>
+        <div class="q-card__body">
+          {#if $itemsQuery.isLoading}
+            <div class="grid gap-4" style="grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr))">
+              {#each Array(6) as _}<div class="q-skel h-[120px]"></div>{/each}
+            </div>
+          {:else if shown.length === 0}
+            <div class="q-empty">
+              <span class="q-empty__icon"><Star aria-hidden="true" /></span>
+              <h3>{search ? "Хайлтад тохирох хоол алга" : "Идэвхтэй хоол алга"}</h3>
+              <p>{search ? "Өөр нэрээр хайж үзнэ үү." : "Цэсэнд идэвхтэй хоол нэмсний дараа энд гарна."}</p>
+            </div>
+          {:else}
+            <div class="grid gap-4" style="grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr))">
+              {#each shown as item (item.id)}
+                {@const on = picked.includes(item.id)}
+                <div class="flex flex-col gap-3 rounded-md border p-4 {on ? 'border-brand bg-brand-soft' : 'border-line bg-surface'}">
+                  <div class="flex items-center gap-3">
+                    <Thumb name={item.name} src={item.img_urls?.[0]} />
+                    <div class="min-w-0">
+                      <b class="block">{item.name}</b>
+                      <span class="num text-[13px] text-ink-muted">{formatPrice(item.price)}</span>
+                    </div>
+                  </div>
+                  <button
+                    class="q-chip justify-center"
+                    type="button"
+                    aria-pressed={on}
+                    disabled={!on && picked.length >= MAX}
+                    onclick={() => toggle(item.id)}
+                  >
+                    {on ? "Онцолсон" : "Онцлох"}
+                  </button>
+                </div>
+              {/each}
+            </div>
+          {/if}
+        </div>
+      </section>
     </div>
-
-    {#if isLoading}
-      <p class="text-center py-8">Ачааллаж байна...</p>
-    {:else if isError}
-      <p class="text-center py-8 text-red-600">
-        Алдаа: {error?.message || "Тодорхойгүй алдаа"}
-      </p>
-    {:else if menuItems.length === 0}
-      <p class="text-center py-8 text-gray-500">
-        {searchTerm
-          ? `"${searchTerm}" хайлтаар хоол олдсонгүй.`
-          : "Хоолны цэс олдсонгүй."}
-      </p>
-    {:else}
-      <MenuHighlightsList {menuItems} {selectedItems} {handleItemToggle} />
-    {/if}
-    </div>
-
-    {#if !isLoading && !isError && paginatedData && !showAll}
-      <div class="mt-6">
-        <Pagination
-          {currentPage}
-          totalPages={Math.ceil(paginatedData.count / effectivePageSize)}
-          onPageChange={handlePageChange}
-          totalItems={paginatedData.count}
-          page_size={effectivePageSize}
-        />
-      </div>
-    {/if}
-  </div>
+  {/if}
 </div>

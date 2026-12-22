@@ -21,3 +21,8 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vercel
 .env*.local
+
+# Local env (commit .env.example instead)
+.env
+.env.*
+!.env.example

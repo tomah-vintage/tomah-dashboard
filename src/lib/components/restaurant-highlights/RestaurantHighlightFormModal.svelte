@@ -84,12 +84,12 @@
     aria-modal="true"
     aria-labelledby="modal-title"
   >
-    <div class="w-full max-w-2xl p-6 bg-white rounded-lg shadow-lg max-h-[90vh] overflow-y-auto">
+    <div class="w-full max-w-2xl p-6 bg-surface rounded-lg shadow-[var(--shadow-pop)] max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h2 id="modal-title" class="text-xl font-bold">{modalTitle}</h2>
         <button
           on:click={closeModal}
-          class="text-gray-500 hover:text-gray-700"
+          class="text-ink-muted hover:text-ink-muted"
           aria-label="Хаах"
         >
           <X class="w-5 h-5" />

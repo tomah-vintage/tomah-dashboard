@@ -1,175 +1,100 @@
+<script lang="ts" module>
+  export const positionLabels: Record<string, string> = {
+    TOP: "Нүүрний дээд хэсэг",
+    MIDDLE: "Нүүрний дунд хэсэг",
+    BOTTOM: "Нүүрний доод хэсэг",
+    SIDEBAR: "Хажуу хэсэг",
+  };
+
+</script>
+
 <script lang="ts">
-  import { createEventDispatcher } from "svelte";
+  // Add a banner of the given layout type. Magazine banners also pick a position.
+  import { ImagePlus } from "@lucide/svelte";
   import { Button } from "$lib/components/ui/button";
-  import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-  } from "$lib/components/ui/dialog";
-  import { Label } from "$lib/components/ui/label";
-  import { Input } from "$lib/components/ui/input";
+  import Modal from "$lib/components/ui/modal/Modal.svelte";
   import { BannerLayoutType, BannerPosition } from "$lib/types/banner";
-  import ImageUploader from "$lib/components/new-restaurant/ImageUploader.svelte";
 
-  const dispatch = createEventDispatcher();
+  let {
+    open = $bindable(false),
+    layoutType,
+    saving = false,
+    onSave,
+  }: {
+    open: boolean;
+    layoutType: BannerLayoutType;
+    saving?: boolean;
+    onSave: (v: { file: File; layout_type: BannerLayoutType; position: BannerPosition }) => void;
+  } = $props();
 
-  export let open = false;
-  export let selectedLayoutType: BannerLayoutType | undefined = BannerLayoutType.Hero;
+  let file = $state<File | null>(null);
+  let preview = $state("");
+  let position = $state<BannerPosition>(BannerPosition.Top);
+  let error = $state("");
 
-  let selectedPosition: BannerPosition = BannerPosition.Top;
-  let selectedFile: File | null = null;
-
-  const layoutTypeOptions = [
-    { value: BannerLayoutType.Hero, label: "Hero баннер" },
-    { value: BannerLayoutType.Carousel, label: "Carousel баннер" },
-    { value: BannerLayoutType.Magazine, label: "Magazine баннер" },
-  ];
-
-  const positionOptions = [
-    { 
-      value: BannerPosition.Top, 
-      label: "Дээд", 
-      description: "Хуудасны дээд хэсэгт харагдана",
-      icon: "⬆️"
-    },
-    { 
-      value: BannerPosition.Middle, 
-      label: "Дунд", 
-      description: "Хуудасны дунд хэсэгт харагдана",
-      icon: "➡️"
-    },
-    { 
-      value: BannerPosition.Bottom, 
-      label: "Доод", 
-      description: "Хуудасны доод хэсэгт харагдана",
-      icon: "⬇️"
-    },
-    { 
-      value: BannerPosition.Sidebar, 
-      label: "Хажуу", 
-      description: "Хуудасны хажуу талд харагдана",
-      icon: "↔️"
-    },
-  ];
-
-  function handleImageSelect(event: CustomEvent<{ files: File[] }>) {
-    const files = event.detail.files;
-    if (files && files.length > 0) {
-      selectedFile = files[0];
+  $effect(() => {
+    if (open) {
+      file = null;
+      preview = "";
+      position = BannerPosition.Top;
+      error = "";
     }
+  });
+
+  function pick(e: Event) {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    if (!f) return;
+    if (f.size > 2 * 1024 * 1024) return (error = "Зураг 2MB-аас ихгүй байна.");
+    error = "";
+    file = f;
+    if (preview) URL.revokeObjectURL(preview);
+    preview = URL.createObjectURL(f);
   }
 
-
-  function handleSave() {
-    if (!selectedFile) {
-      alert("Зураг сонгоно уу");
-      return;
-    }
-
-    const layoutType = selectedLayoutType || BannerLayoutType.Hero;
-    
-    dispatch("save", {
-      file: selectedFile,
+  function submit(e: SubmitEvent) {
+    e.preventDefault();
+    if (!file) return (error = "Зураг сонгоно уу.");
+    onSave({
+      file,
       layout_type: layoutType,
-      position: layoutType === BannerLayoutType.Magazine ? selectedPosition : BannerPosition.Top,
+      position: layoutType === BannerLayoutType.Magazine ? position : BannerPosition.Top,
     });
-
-    // Reset form
-    resetForm();
-  }
-
-  function handleClose() {
-    resetForm();
-    dispatch("close");
-  }
-
-  function resetForm() {
-    selectedPosition = BannerPosition.Top;
-    selectedFile = null;
   }
 </script>
 
-<Dialog {open} onOpenChange={(isOpen) => !isOpen && handleClose()}>
-  <DialogContent class_="max-w-2xl">
-    <DialogHeader>
-      <DialogTitle>Шинэ баннер нэмэх</DialogTitle>
-    </DialogHeader>
-
-    <div class="p-6 space-y-6">
-      <!-- File Upload Area -->
-      <div class="space-y-2">
-        <Label>Баннерын зураг</Label>
-        <ImageUploader
-          multiple={false}
-          id="banner-uploader"
-          name="banner"
-          on:select={handleImageSelect}
-        />
-      </div>
-
-
-      <!-- Banner Type -->
-      <div class="space-y-2">
-        <Label for_="layoutType">Сонгогдсон төрөл</Label>
-        <div class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 font-medium text-gray-700">
-          {layoutTypeOptions.find(opt => opt.value === selectedLayoutType)?.label || selectedLayoutType || BannerLayoutType.Hero}
-        </div>
-      </div>
-
-      <!-- Position Selection - Only for Magazine banners -->
-      {#if selectedLayoutType === BannerLayoutType.Magazine}
-        <div class="space-y-3">
-          <Label>Баннерын байрлал *</Label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {#each positionOptions as option}
-              <button
-                type="button"
-                class="p-4 border-2 rounded-lg transition-all duration-200 text-left {selectedPosition === option.value ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}"
-                on:click={() => selectedPosition = option.value}
-              >
-                <div class="flex items-start space-x-3">
-                  <div class="text-2xl">{option.icon}</div>
-                  <div class="flex-1">
-                    <div class="font-medium text-gray-900 mb-1">
-                      {option.label}
-                    </div>
-                    <div class="text-sm text-gray-600">
-                      {option.description}
-                    </div>
-                  </div>
-                  {#if selectedPosition === option.value}
-                    <div class="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
-                      <div class="w-2 h-2 bg-white rounded-full"></div>
-                    </div>
-                  {/if}
-                </div>
-              </button>
-            {/each}
-          </div>
-        </div>
-      {:else}
-        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
-          <div class="flex items-center space-x-2">
-            <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
-            <span class="text-sm text-gray-600">
-              {#if selectedLayoutType === BannerLayoutType.Hero}
-                Hero баннер нь нүүр хуудасны дээд хэсэгт байрлана.
-              {:else if selectedLayoutType === BannerLayoutType.Carousel}
-                Carousel баннер нь тодорхой байршилд харагдана.
-              {/if}
-            </span>
-          </div>
-        </div>
+<Modal isOpen={open} onClose={() => (open = false)}>
+  <h2 class="q-card__title mb-5 pr-10">Баннер нэмэх</h2>
+  <form class="grid gap-4" onsubmit={submit}>
+    <div class="q-field">
+      <span class="q-label">Зураг</span>
+      {#if preview}
+        <img src={preview} alt="" class="aspect-video w-full rounded-md border border-line object-cover" />
       {/if}
-
-      <!-- Actions -->
-      <div class="flex justify-end space-x-3">
-        <Button variant="secondary" on:click={handleClose}>Болих</Button>
-        <Button on:click={handleSave} disabled={!selectedFile}>
-          Хадгалах
-        </Button>
-      </div>
+      <label class="q-drop">
+        <ImagePlus aria-hidden="true" />
+        <strong>{file ? "Өөр зураг сонгох" : "Зураг оруулах"}</strong>
+        1600 × 900 пиксел, JPG эсвэл PNG, 2MB хүртэл
+        <input type="file" accept="image/png,image/jpeg" hidden onchange={pick} />
+      </label>
+      {#if error}<span class="q-error" role="alert">{error}</span>{/if}
     </div>
-  </DialogContent>
-</Dialog>
+
+    {#if layoutType === BannerLayoutType.Magazine}
+      <div class="q-field">
+        <span class="q-label">Байршил</span>
+        <div class="q-chips">
+          {#each Object.values(BannerPosition) as p}
+            <button type="button" class="q-chip" aria-pressed={position === p} onclick={() => (position = p)}>
+              {positionLabels[p]}
+            </button>
+          {/each}
+        </div>
+      </div>
+    {/if}
+
+    <div class="flex justify-end gap-2">
+      <Button variant="secondary" type="button" on:click={() => (open = false)}>Болих</Button>
+      <Button type="submit" disabled={saving}>{saving ? "Хадгалж байна…" : "Хадгалах"}</Button>
+    </div>
+  </form>
+</Modal>

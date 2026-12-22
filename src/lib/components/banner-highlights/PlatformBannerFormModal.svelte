@@ -125,12 +125,12 @@
     aria-modal="true"
     aria-labelledby="modal-title"
   >
-    <div class="w-full max-w-2xl p-6 bg-white rounded-lg shadow-lg max-h-[90vh] overflow-y-auto">
+    <div class="w-full max-w-2xl p-6 bg-surface rounded-lg shadow-[var(--shadow-pop)] max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h2 id="modal-title" class="text-xl font-bold">{modalTitle}</h2>
         <button
           on:click={closeModal}
-          class="text-gray-500 hover:text-gray-700"
+          class="text-ink-muted hover:text-ink-muted"
           aria-label="Хаах"
         >
           <X class="w-5 h-5" />
@@ -140,18 +140,18 @@
       <form on:submit|preventDefault={handleSubmit} class="space-y-6">
         <!-- Restaurant Selection -->
         <div>
-          <label for="restaurant-select" class="block text-sm font-medium text-gray-700 mb-1">
+          <label for="restaurant-select" class="block text-sm font-medium text-ink-muted mb-1">
             Ресторан *
           </label>
           {#if $restaurantsQuery.isLoading}
-            <div class="text-gray-500">Рестораны жагсаалт ачаалж байна...</div>
+            <div class="text-ink-muted">Рестораны жагсаалт ачаалж байна...</div>
           {:else if restaurants.length === 0}
-            <div class="text-red-500">Ресторан олдсонгүй</div>
+            <div class="text-danger">Ресторан олдсонгүй</div>
           {:else}
             <select
               id="restaurant-select"
               bind:value={selectedRestaurant}
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+              class="w-full px-3 py-2 border border-line rounded-md focus:ring-ink focus:border-ink"
               required
             >
               <option value={0}>Ресторан сонгоно уу</option>
@@ -164,7 +164,7 @@
 
         <!-- Image Upload -->
         <div>
-          <label for="banner-image-upload" class="block text-sm font-medium text-gray-700 mb-1">
+          <label for="banner-image-upload" class="block text-sm font-medium text-ink-muted mb-1">
             Баннерын зураг *
           </label>
           
@@ -179,7 +179,7 @@
                 <button
                   type="button"
                   on:click={removeImage}
-                  class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600"
+                  class="absolute -top-2 -right-2 bg-danger text-on-action rounded-full w-6 h-6 flex items-center justify-center text-[13px] hover:bg-danger"
                 >
                   ✕
                 </button>
@@ -193,18 +193,18 @@
             accept="image/*"
             on:change={handleImageUpload}
             disabled={uploading}
-            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            class="w-full px-3 py-2 border border-line rounded-md focus:ring-ink focus:border-ink file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-info-soft file:text-info hover:file:bg-info-soft"
             required={!isEditing && !imagePreview}
           />
-          <p class="text-xs text-gray-500 mt-1">Баннерт харуулах зураг сонгоно уу (PNG, JPG, GIF)</p>
+          <p class="text-[13px] text-ink-muted mt-1">Баннерт харуулах зураг сонгоно уу (PNG, JPG, GIF)</p>
           {#if uploading}
-            <p class="text-xs text-blue-600 mt-1">Зураг илгээж байна...</p>
+            <p class="text-[13px] text-info mt-1">Зураг илгээж байна...</p>
           {/if}
         </div>
 
         <!-- Order Index -->
         <div>
-          <label for="order-index" class="block text-sm font-medium text-gray-700 mb-1">
+          <label for="order-index" class="block text-sm font-medium text-ink-muted mb-1">
             Эрэмбийн дугаар
           </label>
           <Input
@@ -214,7 +214,7 @@
             min="0"
             placeholder="0"
           />
-          <p class="text-xs text-gray-500 mt-1">Бага тоо эхэнд харагдана</p>
+          <p class="text-[13px] text-ink-muted mt-1">Бага тоо эхэнд харагдана</p>
         </div>
 
         <div class="flex justify-end space-x-2 pt-4">

@@ -1,231 +1,131 @@
 <script lang="ts">
   import { createQuery } from "@tanstack/svelte-query";
-  import { reviewQueries } from "$lib/queries/review-queries.js";
-  import ReviewsTable from "$lib/components/reviews/ReviewsTable.svelte";
-  import ReviewsFilters from "$lib/components/reviews/ReviewsFilters.svelte";
-  import ReviewDetailModal from "$lib/components/reviews/ReviewDetailModal.svelte";
-  import LoadingSpinner from "$lib/components/ui/LoadingSpinner.svelte";
+  import { base } from "$app/paths";
+  import { Search, Star, MessageSquare } from "@lucide/svelte";
+  import { reviewQueries } from "$lib/queries/review-queries";
   import { Button } from "$lib/components/ui/button";
-  import type { Review } from "$lib/types/review";
-  import { Star, TrendingUp, MessageSquare, Users } from "@lucide/svelte";
+  import { PageHeader, StatCard } from "$lib/components/ui";
+  import Badge from "$lib/components/ui/badge/Badge.svelte";
+  import { formatDateTime, formatNumber } from "$lib/utils/formatters";
+  import type { ReviewType } from "$lib/types/review";
 
-  export let data;
+  // shortcut: the API has no filters or ordering, so load the latest 100 and filter here; add
+  // filterset/search/ordering to ReviewViewSet when a restaurant passes 100 reviews.
+  const reviewsQuery = createQuery({ ...reviewQueries.getReviews({ page: 1, pageSize: 100 }), refetchOnWindowFocus: false });
 
-  $: isAdmin = data.user?.role === "ADMIN";
-  $: isRestaurantAdmin = data.user?.role === "RESTAURANT";
+  const typeLabels: Record<ReviewType, string> = { TASTE: "Хоол", SERVICE: "Үйлчилгээ", ENVIRONMENT: "Орчин" };
 
-  let currentPage = 1;
-  let pageSize = 10;
-  let searchTerm = "";
-  let reviewTypeFilter = "";
-  let ratingFilter = "";
-  let restaurantFilter = "";
-  let selectedReview: Review | null = null;
-  let showReviewModal = false;
+  let search = $state("");
+  let rating = $state("");
+  let type = $state("");
 
-  $: reviewsQuery = createQuery({
-    ...reviewQueries.getReviews({
-      page: currentPage,
-      pageSize,
-      search: searchTerm,
-      reviewType: reviewTypeFilter,
-      rating: ratingFilter,
-      restaurant: restaurantFilter,
-    }),
-    refetchOnWindowFocus: false,
-  });
-
-  // Calculate stats from reviews data
-  $: reviewsData = $reviewsQuery.data?.results || [];
-  $: totalReviews = $reviewsQuery.data?.count || 0;
-  $: averageRating =
-    reviewsData.length > 0
-      ? reviewsData.reduce((sum, review) => sum + review.rating, 0) /
-        reviewsData.length
-      : 0;
-  $: fiveStarReviews = reviewsData.filter(
-    (review) => review.rating === 5,
-  ).length;
-
-  function handlePageChange(page: number) {
-    currentPage = page;
-  }
-
-  function handleFiltersChange(
-    event: CustomEvent<{
-      search: string;
-      reviewType: string;
-      rating: string;
-      restaurant: string;
-    }>,
-  ) {
-    const filters = event.detail;
-    searchTerm = filters.search;
-    reviewTypeFilter = filters.reviewType;
-    ratingFilter = filters.rating;
-    restaurantFilter = filters.restaurant;
-    currentPage = 1;
-  }
-
-  function handleViewReview(event: CustomEvent<Review>) {
-    selectedReview = event.detail;
-    showReviewModal = true;
-  }
-
-  function handleDeleteReview(event: CustomEvent<Review>) {
-    // TODO: Implement delete confirmation and API call
-    console.log("Шүүмж устгах:", event.detail);
-  }
-
-  function handleCloseModal() {
-    showReviewModal = false;
-    selectedReview = null;
-  }
+  const all = $derived(
+    [...($reviewsQuery.data?.results ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at)),
+  );
+  const shown = $derived(
+    all.filter(
+      (r) =>
+        (!rating || r.rating === Number(rating)) &&
+        (!type || r.review_type === type) &&
+        (!search || `${r.comment} ${r.user}`.toLowerCase().includes(search.trim().toLowerCase())),
+    ),
+  );
+  const total = $derived($reviewsQuery.data?.count ?? 0);
+  const avg = $derived(all.length ? all.reduce((s, r) => s + r.rating, 0) / all.length : 0);
+  const fives = $derived(all.filter((r) => r.rating === 5).length);
+  const thisMonth = $derived(all.filter((r) => r.created_at.slice(0, 7) === new Date().toISOString().slice(0, 7)).length);
 </script>
 
 <svelte:head>
-  <title>Шүүмжийн удирдлага - Qpick</title>
+  <title>Үнэлгээ | Qpick</title>
 </svelte:head>
 
-<div class="min-h-screen bg-gray-50">
-  <!-- Header Section -->
-  <div class="bg-white border-b border-gray-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="py-6">
-        <h1 class="text-3xl font-bold text-gray-900">
-          Шүүмжийн хяналтын самбар
-        </h1>
-        <p class="mt-1 text-sm text-gray-500">
-          {#if isAdmin}
-            Бүх рестораны байршлын хэрэглэгчийн санал хүсэлтийг хянах
-          {:else}
-            Рестораныхаа хэрэглэгчийн сэтгэгдлийг хянах, хариу өгөх
-          {/if}
-        </p>
-      </div>
-    </div>
-  </div>
+<PageHeader title="Үнэлгээ" description="Хэрэглэгчийн сэтгэгдэл, үнэлгээг хянана." />
 
-  <!-- Main Content -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-    <!-- Stats Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div
-        class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow"
-      >
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-gray-600">Нийт шүүмж</p>
-            <p class="text-2xl font-bold text-gray-900">{totalReviews}</p>
-          </div>
-          <div class="bg-blue-50 p-3 rounded-lg">
-            <MessageSquare class="w-6 h-6 text-blue-600" />
-          </div>
-        </div>
-      </div>
-
-      <div
-        class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow"
-      >
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-gray-600">Дундаж үнэлгээ</p>
-            <div class="flex items-center space-x-2">
-              <p class="text-2xl font-bold text-gray-900">
-                {averageRating.toFixed(1)}
-              </p>
-              <div class="flex items-center">
-                <Star class="w-5 h-5 text-yellow-400 fill-current" />
-              </div>
-            </div>
-          </div>
-          <div class="bg-yellow-50 p-3 rounded-lg">
-            <Star class="w-6 h-6 text-yellow-600" />
-          </div>
-        </div>
-      </div>
-
-      <div
-        class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow"
-      >
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-gray-600">5 одтой шүүмж</p>
-            <p class="text-2xl font-bold text-green-600">{fiveStarReviews}</p>
-          </div>
-          <div class="bg-green-50 p-3 rounded-lg">
-            <TrendingUp class="w-6 h-6 text-green-600" />
-          </div>
-        </div>
-      </div>
-
-      <div
-        class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow"
-      >
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-gray-600">Энэ хуудасны шүүмж</p>
-            <p class="text-2xl font-bold text-purple-600">
-              {reviewsData.length}
-            </p>
-          </div>
-          <div class="bg-purple-50 p-3 rounded-lg">
-            <Users class="w-6 h-6 text-purple-600" />
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Filters Section -->
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-1">
-      <ReviewsFilters
-        on:filtersChange={handleFiltersChange}
-        hideRestaurantFilter={isRestaurantAdmin}
-      />
-    </div>
-
-    <!-- Reviews Table Section -->
-    <div
-      class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
-    >
-      {#if $reviewsQuery.isLoading}
-        <div class="flex items-center justify-center h-64">
-          <LoadingSpinner />
-        </div>
-      {:else if $reviewsQuery.error}
-        <div class="flex items-center justify-center h-64">
-          <div class="text-center">
-            <p class="text-red-600 mb-2">Шүүмж ачаалахад алдаа гарлаа</p>
-            <p class="text-gray-500 text-sm">{$reviewsQuery.error.message}</p>
-            <Button
-              variant="tertiary"
-              on:click={() => $reviewsQuery.refetch()}
-              class="mt-4"
-            >
-              Дахин оролдоно уу
-            </Button>
-          </div>
-        </div>
-      {:else if $reviewsQuery.data}
-        <ReviewsTable
-          reviews={$reviewsQuery.data.results}
-          {currentPage}
-          {pageSize}
-          totalCount={$reviewsQuery.data.count}
-          hideDeleteAction={isRestaurantAdmin}
-          on:pageChange={(e) => handlePageChange(e.detail)}
-          on:viewReview={handleViewReview}
-          on:deleteReview={handleDeleteReview}
-        />
-      {/if}
-    </div>
-  </div>
+<div class="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))]">
+  <StatCard label="Нийт үнэлгээ" value={formatNumber(total)} note="Энэ сард {formatNumber(thisMonth)}" />
+  <StatCard
+    label="Дундаж үнэлгээ"
+    value={all.length ? avg.toFixed(1) : "—"}
+    note={all.length ? "5 онооноос" : "Эхний үнэлгээ ирэхэд харагдана"}
+  />
+  <StatCard
+    label="5 одтой"
+    value={formatNumber(fives)}
+    note={all.length ? `Нийт үнэлгээний ${Math.round((fives / all.length) * 100)}%` : "Нийт үнэлгээний —"}
+  />
 </div>
 
-<ReviewDetailModal
-  review={selectedReview}
-  isOpen={showReviewModal}
-  hideDeleteAction={isRestaurantAdmin}
-  on:close={handleCloseModal}
-  on:delete={handleDeleteReview}
-/>
+<section class="q-card overflow-hidden">
+  <div class="border-b border-line p-4">
+    <div class="q-toolbar">
+      <div class="q-affix q-affix--start q-toolbar__search">
+        <span class="q-affix__start"><Search size={20} strokeWidth={1.75} aria-hidden="true" /></span>
+        <input
+          class="q-input"
+          type="search"
+          placeholder="Сэтгэгдэл, хэрэглэгчийн нэрээр хайх"
+          aria-label="Сэтгэгдэл, хэрэглэгчийн нэрээр хайх"
+          bind:value={search}
+        />
+      </div>
+      <select class="q-select w-auto" aria-label="Үнэлгээ" bind:value={rating}>
+        <option value="">Бүх үнэлгээ</option>
+        {#each [5, 4, 3, 2, 1] as n}<option value={String(n)}>{n} од</option>{/each}
+      </select>
+      <select class="q-select w-auto" aria-label="Төрөл" bind:value={type}>
+        <option value="">Бүх төрөл</option>
+        {#each Object.entries(typeLabels) as [v, l]}<option value={v}>{l}</option>{/each}
+      </select>
+    </div>
+  </div>
+
+  {#if $reviewsQuery.isLoading}
+    <div class="grid gap-3 p-4">
+      {#each [1, 2, 3, 4] as _}<div class="q-skel h-12"></div>{/each}
+    </div>
+  {:else if $reviewsQuery.isError}
+    <div class="p-4">
+      <div class="q-notice q-notice--danger" role="alert">
+        <p><strong>Үнэлгээ ачаалж чадсангүй</strong>Хуудсаа дахин ачаална уу.</p>
+      </div>
+    </div>
+  {:else if all.length === 0}
+    <div class="q-empty">
+      <span class="q-empty__icon"><MessageSquare aria-hidden="true" /></span>
+      <h3>Үнэлгээ хараахан алга</h3>
+      <p>Хэрэглэгч захиалгаа үнэлмэгц энд харагдана. Ширээн дээрх QR код нь хэрэглэгчийг цэс рүү тань хөтөлнө.</p>
+      <div class="q-empty__actions"><Button variant="secondary" href="{base}/seating">QR кодууд харах</Button></div>
+    </div>
+  {:else if shown.length === 0}
+    <div class="q-empty">
+      <span class="q-empty__icon"><Search aria-hidden="true" /></span>
+      <h3>Илэрц олдсонгүй</h3>
+      <p>Шүүлтүүрээ өөрчилж үзнэ үү.</p>
+    </div>
+  {:else}
+    <div class="q-tablewrap">
+      <table class="q-table">
+        <thead>
+          <tr><th>Хэрэглэгч</th><th>Үнэлгээ</th><th>Сэтгэгдэл</th><th>Төрөл</th><th class="end">Огноо</th></tr>
+        </thead>
+        <tbody>
+          {#each shown as r (r.id)}
+            <tr>
+              <td class="font-semibold">{r.user}</td>
+              <td>
+                <span class="inline-flex items-center gap-1" aria-label="{r.rating} од">
+                  <Star size={16} strokeWidth={1.75} class="fill-current text-brand" aria-hidden="true" />
+                  <span class="num">{r.rating}</span>
+                </span>
+              </td>
+              <td class="max-w-[480px] whitespace-normal">{r.comment || "—"}</td>
+              <td><Badge plain>{typeLabels[r.review_type] ?? r.review_type}</Badge></td>
+              <td class="end num text-ink-muted">{formatDateTime(r.created_at)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  {/if}
+</section>

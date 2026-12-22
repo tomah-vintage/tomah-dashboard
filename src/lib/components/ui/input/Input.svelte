@@ -16,14 +16,9 @@
 
   const { class: classFromParent, ...rest } = $$restProps;
 
-  const baseClasses =
-    "w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 transition-all duration-200";
-
-  $: errorClasses = error 
-    ? "border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50" 
-    : "border-gray-300 focus:ring-blue-500 focus:border-blue-500 hover:border-gray-400";
-
-  $: finalClasses = `${baseClasses} ${errorClasses} ${classFromParent || ""}`;
+  // Design system field: q-label + q-input/q-textarea + q-error (design/system/COMPONENTS.md)
+  $: finalClasses = `${type === "textarea" ? "q-textarea" : "q-input"} ${classFromParent || ""}`;
+  $: invalid = error ? true : undefined;
 
   function handleNumberInput(e: Event) {
     const target = e.target as HTMLInputElement;
@@ -79,24 +74,16 @@
 </script>
 
 {#if type === "checkbox"}
-  <div class="flex items-center">
-    <input
-      type="checkbox"
-      {id}
-      bind:checked={value as boolean}
-      class="h-4 w-4 rounded border-gray-300 bg-gray-100 text-primary-blue focus:ring-primary-blue"
-      {...rest}
-    />
-    <label for={id} class="ml-2 block text-sm text-gray-900">{label}</label>
-  </div>
+  <label class="q-check" for={id}>
+    <input type="checkbox" {id} bind:checked={value as boolean} {...rest} />
+    <span>{label}</span>
+  </label>
 {:else}
-  <div>
-    <label for={id} class="mb-1 block text-sm font-medium {error && error.length > 0 ? 'text-red-700' : 'text-gray-700'}"
-      >{label}{#if error && error.length > 0}<span class="text-red-500 ml-1">*</span>{/if}</label
-    >
+  <div class="q-field">
+    {#if label}<label for={id} class="q-label">{label}</label>{/if}
     <div class="relative">
       {#if type === "textarea"}
-        <textarea {id} bind:value {placeholder} class={finalClasses} {...rest}
+        <textarea {id} bind:value {placeholder} class={finalClasses} aria-invalid={invalid} {...rest}
         ></textarea>
       {:else if type === "email"}
         <input
@@ -104,7 +91,7 @@
           {id}
           bind:value
           {placeholder}
-          class={finalClasses}
+          class={finalClasses} aria-invalid={invalid}
           {...rest}
         />
       {:else if type === "password"}
@@ -113,7 +100,7 @@
           {id}
           bind:value
           {placeholder}
-          class={finalClasses}
+          class={finalClasses} aria-invalid={invalid}
           {...rest}
         />
       {:else if type === "date"}
@@ -122,7 +109,7 @@
           {id}
           bind:value
           {placeholder}
-          class={finalClasses}
+          class={finalClasses} aria-invalid={invalid}
           {...rest}
         />
       {:else if type === "number"}
@@ -132,7 +119,7 @@
           {value}
           on:input={handleNumberInput}
           {placeholder}
-          class={finalClasses}
+          class={finalClasses} aria-invalid={invalid}
           {...rest}
         />
       {:else if type === "price"}
@@ -142,7 +129,7 @@
           value={displayValue}
           on:input={handlePriceInput}
           {placeholder}
-          class={finalClasses}
+          class={finalClasses} aria-invalid={invalid}
           {...rest}
         />
       {:else}
@@ -151,7 +138,7 @@
           {id}
           bind:value
           {placeholder}
-          class={finalClasses}
+          class={finalClasses} aria-invalid={invalid}
           {...rest}
         />
       {/if}
@@ -159,13 +146,6 @@
         <slot name="action" />
       </div>
     </div>
-    {#if error && error.length > 0}
-      <div class="mt-1 flex items-center space-x-1 animate-in slide-in-from-top-1 duration-200">
-        <svg class="w-4 h-4 text-red-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-        </svg>
-        <p class="text-sm text-red-600 font-medium">{error}</p>
-      </div>
-    {/if}
+    {#if invalid}<span class="q-error">{error}</span>{/if}
   </div>
 {/if}

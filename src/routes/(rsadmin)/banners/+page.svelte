@@ -1,283 +1,162 @@
 <script lang="ts">
   import type { PageData } from "./$types";
+  import { GripVertical, Trash2, Image as ImageIcon } from "@lucide/svelte";
+  import { dndzone } from "svelte-dnd-action";
+  import toast from "svelte-french-toast";
   import { Button } from "$lib/components/ui/button";
-  import { Plus, Image, LayoutGrid, Settings } from "@lucide/svelte";
-  import type { Banner, BannerPosition } from "$lib/types/banner";
-  import { BannerLayoutType } from "$lib/types/banner";
+  import { PageHeader } from "$lib/components/ui";
+  import ConfirmDialog from "$lib/components/ui/ConfirmDialog.svelte";
+  import BannerUploadModal, { positionLabels } from "$lib/components/banners/BannerUploadModal.svelte";
+  import { BannerLayoutType, type Banner, type BannerPosition } from "$lib/types/banner";
   import {
     createGetBannersQuery,
     createAddBannerMutation,
     createUpdateBannerMutation,
     createDeleteBannerMutation,
   } from "$lib/queries/banner-queries";
-  import {
-    BannerGrid,
-    BannerUploadModal,
-    BannerLayoutManager,
-    BannerTypeSelector,
-  } from "$lib/components/banners";
   import { sessionStore } from "$lib/stores/sessionStore";
+  import { formatDate } from "$lib/utils/formatters";
 
-  export let data: PageData;
+  let { data }: { data: PageData } = $props();
 
-  let showTypeSelector = false;
-  let showUploadModal = false;
-  let showLayoutManager = false;
-  let selectedLayoutType: BannerLayoutType | null = null;
-  let banners: Banner[] = [];
+  const tabs = [
+    { type: BannerLayoutType.Hero, label: "Том баннер" },
+    { type: BannerLayoutType.Carousel, label: "Гүйдэг баннер" },
+    { type: BannerLayoutType.Magazine, label: "Сэтгүүл маягийн" },
+  ];
 
-  // Initialize queries and mutations
-  const getBannersQuery = createGetBannersQuery(data.banners || []);
-  const addBannerMutation = createAddBannerMutation();
-  const updateBannerMutation = createUpdateBannerMutation();
-  const deleteBannerMutation = createDeleteBannerMutation();
+  const bannersQuery = createGetBannersQuery(data.banners || []);
+  const addMutation = createAddBannerMutation();
+  const updateMutation = createUpdateBannerMutation();
+  const deleteMutation = createDeleteBannerMutation();
 
-  // Update banners when query data changes
-  $: if ($getBannersQuery.data) {
-    banners = $getBannersQuery.data;
-  }
+  let active = $state(BannerLayoutType.Hero);
+  let showUpload = $state(false);
+  let deleting = $state<Banner | null>(null);
 
-  // Initialize banners with server data
-  if (data.banners && banners.length === 0) {
-    banners = data.banners;
-  }
+  const all = $derived([...($bannersQuery.data ?? [])].sort((a, b) => a.order_index - b.order_index));
+  const countOf = (t: BannerLayoutType) => all.filter((b) => b.layout_type === t).length;
 
-  function handleUploadBanner() {
-    showTypeSelector = true;
-  }
-
-  function handleBannerTypeSelected(
-    event: CustomEvent<{ bannerType: BannerLayoutType }>,
-  ) {
-    selectedLayoutType = event.detail.bannerType;
-    showTypeSelector = false;
-    showUploadModal = true;
-  }
-
-  function handleTypeSelectorClose() {
-    showTypeSelector = false;
-    selectedLayoutType = null;
-  }
-
-  function handleManageLayout(layoutType: string) {
-    selectedLayoutType = layoutType as BannerLayoutType;
-    showLayoutManager = true;
-  }
-
-  function handleCloseUploadModal() {
-    showUploadModal = false;
-    selectedLayoutType = null;
-  }
-
-  function handleCloseLayoutManager() {
-    showLayoutManager = false;
-    selectedLayoutType = null;
-  }
-
-  async function handleSaveBanner(
-    event: CustomEvent<{
-      file: File;
-      layout_type: BannerLayoutType;
-      position: BannerPosition;
-    }>,
-  ) {
-    const restaurantId = $sessionStore.user?.restaurant?.id;
-    if (!restaurantId) {
-      console.error("Рестораны ID сессэнд олдсонгүй");
-      return;
-    }
-
-    const bannerData = {
-      ...event.detail,
-      restaurant: restaurantId.toString(),
-    };
-
-    try {
-      await $addBannerMutation.mutateAsync(bannerData);
-      showUploadModal = false;
-      selectedLayoutType = null;
-    } catch (error) {
-      console.error("Баннер үүсгэхэд алдаа гарлаа:", error);
-      // You might want to show a toast or error message here
-    }
-  }
-
-  async function handleUpdateBanner(banner: Banner) {
-    await $updateBannerMutation.mutateAsync(banner);
-  }
-
-  async function handleDeleteBanner(bannerId: string) {
-    if (confirm("Та энэ баннерыг устгахыг хүсч байна уу?")) {
-      await $deleteBannerMutation.mutateAsync(bannerId);
-    }
-  }
-
-  async function handleReorderBanners(
-    event: CustomEvent<{ banners: Banner[] }>,
-  ) {
-    const updatedBanners = event.detail.banners;
-    // Update order_index for all banners
-    for (let i = 0; i < updatedBanners.length; i++) {
-      if (updatedBanners[i].order_index !== i) {
-        updatedBanners[i].order_index = i;
-        await $updateBannerMutation.mutateAsync(updatedBanners[i]);
-      }
-    }
-  }
-
-  // Group banners by layout type
-  $: bannersByLayoutType = banners.reduce(
-    (acc, banner) => {
-      const layoutKey = banner.layout_type;
-      if (!acc[layoutKey]) {
-        acc[layoutKey] = [];
-      }
-      acc[layoutKey].push(banner);
-      return acc;
-    },
-    {} as Record<string, Banner[]>,
-  );
-
-  // Sort each layout group by order_index
-  $: Object.keys(bannersByLayoutType).forEach((layoutType) => {
-    bannersByLayoutType[layoutType].sort(
-      (a, b) => a.order_index - b.order_index,
-    );
+  // Local copy so drag-and-drop can reorder before saving.
+  let items = $state<Banner[]>([]);
+  $effect(() => {
+    items = all.filter((b) => b.layout_type === active);
   });
+
+  async function save(v: { file: File; layout_type: BannerLayoutType; position: BannerPosition }) {
+    const restaurantId = $sessionStore.user?.restaurant?.id;
+    if (!restaurantId) return toast.error("Рестораны мэдээлэл олдсонгүй.");
+    try {
+      await $addMutation.mutateAsync({ ...v, restaurant: String(restaurantId) });
+      toast.success("Баннер нэмэгдлээ");
+      showUpload = false;
+    } catch {
+      toast.error("Баннер нэмж чадсангүй.");
+    }
+  }
+
+  async function finalize(e: CustomEvent<{ items: Banner[] }>) {
+    items = e.detail.items;
+    try {
+      // shortcut: one PATCH per moved banner; switch to /bulk-update/ if lists grow
+      await Promise.all(
+        items.map((b, i) => (b.order_index === i ? null : $updateMutation.mutateAsync({ ...b, order_index: i }))),
+      );
+    } catch {
+      toast.error("Эрэмбийг хадгалж чадсангүй.");
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleting) return;
+    try {
+      await $deleteMutation.mutateAsync(deleting.id);
+      toast.success("Баннер устгагдлаа");
+    } catch {
+      toast.error("Баннер устгаж чадсангүй.");
+    }
+    deleting = null;
+  }
 </script>
 
 <svelte:head>
-  <title>Баннер удирдлага | Qpick</title>
+  <title>Баннер | Qpick</title>
 </svelte:head>
 
-<div class="min-h-screen bg-gray-50">
-  <!-- Header Section -->
-  <div class="bg-white border-b border-gray-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="py-6">
-        <div class="flex justify-between items-center">
-          <div>
-            <h1 class="text-3xl font-bold text-gray-900">Баннер удирдлага</h1>
-            <p class="mt-1 text-sm text-gray-500">
-              Рестораны баннеруудыг удирдаж, байрлалыг тохируулах
-            </p>
-          </div>
-          <div class="flex items-center text-sm text-gray-600">
-            <div class="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
-            <span>Нийт баннер: {banners.length}</span>
-          </div>
-        </div>
-      </div>
+<PageHeader title="Баннер" description="Хэрэглэгчийн аппын нүүрэнд гарах баннер, тэдгээрийн байршил.">
+  <Button on:click={() => (showUpload = true)}>Баннер нэмэх</Button>
+</PageHeader>
+
+<section class="q-card overflow-hidden">
+  <div class="px-6 pt-4">
+    <div class="q-tabs" role="tablist" aria-label="Байршил">
+      {#each tabs as t}
+        <button type="button" role="tab" aria-selected={active === t.type} onclick={() => (active = t.type)}>
+          {t.label} <span class="q-count bg-sunken text-ink-muted">{countOf(t.type)}</span>
+        </button>
+      {/each}
     </div>
+    <p class="q-help mt-3 mb-4">
+      Зураг 1600 × 900 пиксел, JPG эсвэл PNG, 2MB хүртэл. Аппад эрэмбээрээ зүүнээс баруун тийш гарна.
+    </p>
   </div>
 
-  <!-- Main Content -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- Action Buttons -->
-    <div class="mb-8">
-      <div class="flex flex-wrap gap-4">
-        <Button on:click={handleUploadBanner} class="flex items-center">
-          <Plus class="w-4 h-4 mr-2" />
-          Шинэ баннер нэмэх
-        </Button>
-        <Button
-          variant="secondary"
-          on:click={() => handleManageLayout(BannerLayoutType.Hero)}
-          class="flex items-center"
-        >
-          <LayoutGrid class="w-4 h-4 mr-2" />
-          Hero загвар
-        </Button>
-        <Button
-          variant="secondary"
-          on:click={() => handleManageLayout(BannerLayoutType.Carousel)}
-          class="flex items-center"
-        >
-          <Settings class="w-4 h-4 mr-2" />
-          Carousel загвар
-        </Button>
-        <Button
-          variant="secondary"
-          on:click={() => handleManageLayout(BannerLayoutType.Magazine)}
-          class="flex items-center"
-        >
-          <LayoutGrid class="w-4 h-4 mr-2" />
-          Magazine загвар
-        </Button>
+  {#if $bannersQuery.isLoading}
+    <div class="grid gap-3 border-t border-line px-6 py-4">
+      {#each [1, 2] as _}<div class="q-skel h-[126px]"></div>{/each}
+    </div>
+  {:else if $bannersQuery.isError}
+    <div class="border-t border-line px-6 py-4">
+      <div class="q-notice q-notice--danger" role="alert">
+        <p><strong>Баннер ачаалж чадсангүй</strong>Хуудсаа дахин ачаална уу.</p>
       </div>
     </div>
-
-    <!-- Banner Layouts -->
-    <div class="space-y-8">
-      {#each Object.entries(bannersByLayoutType) as [layoutType, layoutBanners]}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
-          <div class="p-6 border-b border-gray-200">
-            <div class="flex justify-between items-center">
-              <div>
-                <h3 class="text-lg font-semibold text-gray-900 capitalize">
-                  {layoutType} Загвар
-                </h3>
-                <p class="text-sm text-gray-500">
-                  {layoutBanners.length} баннер
-                </p>
-              </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                on:click={() => handleManageLayout(layoutType)}
-              >
-                Удирдах
-              </Button>
-            </div>
+  {:else if items.length === 0}
+    <div class="q-empty border-t border-line">
+      <div class="q-empty__icon"><ImageIcon aria-hidden="true" /></div>
+      <h3>Энэ төрлийн баннер алга</h3>
+      <p>"Баннер нэмэх" товчоор эхний баннераа оруулна уу.</p>
+    </div>
+  {:else}
+    <div
+      class="border-t border-line"
+      use:dndzone={{ items, flipDurationMs: 150 }}
+      onconsider={(e) => (items = e.detail.items)}
+      onfinalize={finalize}
+    >
+      {#each items as b, i (b.id)}
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-4 px-6 py-4 bg-surface {i ? 'border-t border-line' : ''}">
+          <span class="inline-flex cursor-grab text-ink-subtle" aria-label="Чирж зөөх"><GripVertical size={20} strokeWidth={1.75} /></span>
+          <img src={b.image_url} alt="" class="aspect-video w-56 flex-none rounded-md bg-sunken object-cover" />
+          <div class="min-w-0 flex-[1_1_220px]">
+            <b class="block text-base leading-6">{tabs.find((t) => t.type === b.layout_type)?.label} {i + 1}</b>
+            <span class="q-table__sub">{positionLabels[b.position] ?? b.position} · Эрэмбэ {i + 1}</span>
+            <span class="q-table__sub num mt-0.5">Нэмсэн: {formatDate(b.created_at)}</span>
           </div>
-
-          <div class="p-6">
-            <BannerGrid
-              banners={layoutBanners}
-              {layoutType}
-              on:updateBanner={(e) => handleUpdateBanner(e.detail)}
-              on:deleteBanner={(e) => handleDeleteBanner(e.detail)}
-              on:reorderBanners={handleReorderBanners}
-            />
-          </div>
+          <Button
+            variant="danger-ghost"
+            size="sm"
+            icon
+            aria-label="Баннер {i + 1} устгах"
+            on:click={() => (deleting = b)}
+          >
+            <Trash2 size={20} strokeWidth={1.75} />
+          </Button>
         </div>
       {/each}
-
-      {#if banners.length === 0}
-        <div class="text-center py-12">
-          <Image class="w-16 h-16 mx-auto text-gray-300 mb-4" />
-          <h3 class="text-lg font-medium text-gray-900 mb-2">
-            Баннер байхгүй байна
-          </h3>
-          <p class="text-gray-500">
-            Дээрх "Шинэ баннер нэмэх" товчийг дарж эхлээрэй
-          </p>
-        </div>
-      {/if}
     </div>
-  </div>
-</div>
+  {/if}
+</section>
 
-<!-- Modals -->
-<BannerTypeSelector
-  open={showTypeSelector}
-  on:select={handleBannerTypeSelected}
-  on:close={handleTypeSelectorClose}
-/>
+<BannerUploadModal bind:open={showUpload} layoutType={active} saving={$addMutation.isPending} onSave={save} />
 
-<BannerUploadModal
-  open={showUploadModal}
-  {selectedLayoutType}
-  on:save={handleSaveBanner}
-  on:close={handleCloseUploadModal}
-/>
-
-<BannerLayoutManager
-  open={showLayoutManager}
-  layoutType={selectedLayoutType}
-  banners={selectedLayoutType
-    ? bannersByLayoutType[selectedLayoutType] || []
-    : []}
-  on:updateBanners={(e) => handleReorderBanners(e)}
-  on:close={handleCloseLayoutManager}
+<ConfirmDialog
+  open={!!deleting}
+  title="Баннер устгах уу?"
+  description="Устгасан баннер аппаас шууд алга болно."
+  confirmText="Устгах"
+  cancelText="Болих"
+  loading={$deleteMutation.isPending}
+  onConfirm={confirmDelete}
+  onCancel={() => (deleting = null)}
 />

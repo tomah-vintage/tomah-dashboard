@@ -5,6 +5,9 @@ export { default as SummaryCard } from './SummaryCard.svelte';
 export { default as PaginationInfo } from './PaginationInfo.svelte';
 export { default as EmptyState } from './EmptyState.svelte';
 export { default as LoadingSpinner } from './LoadingSpinner.svelte';
+export { default as PageHeader } from './PageHeader.svelte';
+export { default as StatCard } from './StatCard.svelte';
+export { default as Thumb } from './Thumb.svelte';
 
 // Form Components
 export * from './button';

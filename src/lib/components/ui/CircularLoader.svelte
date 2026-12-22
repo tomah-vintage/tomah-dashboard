@@ -1,38 +1,23 @@
 <script lang="ts">
-	/**
-	 * Unified Circular Loader Component
-	 *
-	 * A consistent loading spinner used throughout the application.
-	 * Supports multiple sizes and color variants.
-	 */
-
+	// Inline busy indicator for buttons and small actions. Page/list loading uses q-skel instead.
 	export let size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md';
+	/** Old palette names map to tokens; `white` and the rest follow the text colour. */
 	export let color: 'primary' | 'white' | 'blue' | 'indigo' | 'green' | 'red' | 'gray' = 'primary';
 	export let className: string = '';
 
 	const sizeClasses = {
 		xs: 'w-4 h-4 border-2',
-		sm: 'w-6 h-6 border-2',
-		md: 'w-8 h-8 border-2',
-		lg: 'w-12 h-12 border-[3px]',
-		xl: 'w-32 h-32 border-4'
+		sm: 'w-5 h-5 border-2',
+		md: 'w-6 h-6 border-2',
+		lg: 'w-8 h-8 border-2',
+		xl: 'w-12 h-12 border-[3px]'
 	};
 
-	const colorClasses = {
-		primary: 'border-primary-blue',
-		white: 'border-white',
-		blue: 'border-blue-500',
-		indigo: 'border-indigo-600',
-		green: 'border-green-600',
-		red: 'border-red-600',
-		gray: 'border-gray-900'
-	};
+	$: colorClass = color === 'primary' || color === 'gray' ? 'border-ink' : color === 'red' ? 'border-danger' : 'border-current';
 </script>
 
 <div
-	class="animate-spin rounded-full border-t-transparent {sizeClasses[size]} {colorClasses[color]} {className}"
+	class="animate-spin rounded-full border-t-transparent {sizeClasses[size]} {colorClass} {className}"
 	role="status"
-	aria-label="Loading"
->
-	<span class="sr-only">Loading...</span>
-</div>
+	aria-label="Ачааллаж байна"
+></div>

@@ -1,14 +1,10 @@
 <script lang="ts">
-  import CircularLoader from "./CircularLoader.svelte";
-
   export let message: string = "Ачааллаж байна...";
-  export let containerClass: string =
-    "bg-white rounded-lg border border-gray-200 p-8";
+  export let containerClass: string = "q-card";
 </script>
 
-<div class={containerClass}>
-  <div class="flex items-center justify-center">
-    <CircularLoader size="md" color="primary" />
-    <span class="ml-3 text-gray-600">{message}</span>
-  </div>
+<div class="{containerClass} grid gap-3 p-6" aria-busy="true" aria-label={message}>
+  <span class="q-skel h-5 w-1/3"></span>
+  <span class="q-skel h-5 w-full"></span>
+  <span class="q-skel h-5 w-2/3"></span>
 </div>

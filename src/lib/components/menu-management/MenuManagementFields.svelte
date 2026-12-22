@@ -20,8 +20,8 @@
 
 <div class="space-y-6">
   <!-- Basic Information -->
-  <div class="bg-white rounded-lg shadow p-6">
-    <h3 class="text-lg font-semibold text-gray-900 mb-4">Үндсэн мэдээлэл</h3>
+  <div class="bg-surface rounded-lg shadow p-6">
+    <h3 class="text-lg font-semibold text-ink mb-4">Үндсэн мэдээлэл</h3>
     <div class="space-y-4">
       <Input
         id="name"
@@ -56,7 +56,7 @@
         step="1"
         error={errors.container_price}
       />
-      <p class="text-sm text-gray-500 -mt-2">
+      <p class="text-sm text-ink-muted -mt-2">
         Авч явах захиалгад нэмэгдэх савны үнэ (бүхэл тоо)
       </p>
       <div class="flex items-center">
@@ -71,8 +71,8 @@
   </div>
 
   <!-- Categories -->
-  <div class="bg-white rounded-lg shadow p-6">
-    <h3 class="text-lg font-semibold text-gray-900 mb-4">Ангилал</h3>
+  <div class="bg-surface rounded-lg shadow p-6">
+    <h3 class="text-lg font-semibold text-ink mb-4">Ангилал</h3>
     <MultiSelectInput
       id="categories"
       label="Хоолны ангилал"
@@ -84,8 +84,8 @@
   </div>
 
   <!-- Nutrition Information -->
-  <div class="bg-white rounded-lg shadow p-6">
-    <h3 class="text-lg font-semibold text-gray-900 mb-4">Тэжээлийн үзүүлэлт</h3>
+  <div class="bg-surface rounded-lg shadow p-6">
+    <h3 class="text-lg font-semibold text-ink mb-4">Тэжээлийн үзүүлэлт</h3>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <Input
         id="calories"
@@ -103,7 +103,7 @@
         error={errors["meta_data.ingredients"]}
       />
     </div>
-    <p class="text-sm text-gray-500 mt-2">
+    <p class="text-sm text-ink-muted mt-2">
       Орц найрлагыг таслалаар тусгаарлаж оруулна уу
     </p>
   </div>

@@ -1,16 +1,55 @@
-@import "tailwindcss";
-@tailwind utilities;
+/* Design system: design/system/README.md. Use only these tokens; no hex colours, no Tailwind palette colours. */
+@import 'tailwindcss';
+@import './lib/styles/tokens.css';
+@import './lib/styles/components.css' layer(components);
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-@layer utilities {
-  .text-primary-blue {
-    color: #2a85ff;
-  }
-  .bg-primary-blue {
-    background-color: #2a85ff;
-  }
-  .text-status-error {
-    color: #EF4444; /* red-500 */
-  }
+@theme inline {
+	--color-bg: var(--bg);
+	--color-surface: var(--surface);
+	--color-sunken: var(--surface-sunken);
+	--color-hover: var(--surface-hover);
+	--color-line: var(--border);
+	--color-line-strong: var(--border-strong);
+	--color-ink: var(--ink);
+	--color-ink-muted: var(--ink-muted);
+	--color-ink-subtle: var(--ink-subtle);
+	--color-action: var(--action);
+	--color-on-action: var(--on-action);
+	--color-brand: var(--brand);
+	--color-brand-strong: var(--brand-strong);
+	--color-brand-soft: var(--brand-soft);
+	--color-on-brand-strong: var(--on-brand-strong);
+	--color-success: var(--success);
+	--color-success-soft: var(--success-soft);
+	--color-warning: var(--warning);
+	--color-warning-soft: var(--warning-soft);
+	--color-danger: var(--danger);
+	--color-danger-soft: var(--danger-soft);
+	--color-on-danger: var(--on-danger);
+	--color-info: var(--info);
+	--color-info-soft: var(--info-soft);
+	--color-chart-primary: var(--chart-primary);
+	--color-chart-compare: var(--chart-compare);
+	--color-chart-grid: var(--chart-grid);
+	--color-scrim: var(--scrim);
+	--font-sans: Manrope, 'Segoe UI', system-ui, sans-serif;
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-lg: 16px;
+}
+
+/* Shell glue the design leaves to the app: sticky sidebar, and the drawer below 1024px (design/system/README.md "Spacing and layout"). */
+@layer components {
+	.app-nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+	.app-nav > .q-sidebar { min-height: 100%; }
+	.app-menu-btn, .app-scrim { display: none; }
+	@media (max-width: 1023px) {
+		.app-nav { position: fixed; inset: 0 auto 0 0; z-index: 50; transform: translateX(-100%); transition: transform 0.2s; }
+		.app-nav.is-open { transform: none; box-shadow: var(--shadow-pop); }
+		.app-scrim { display: block; position: fixed; inset: 0; z-index: 40; background: var(--scrim); border: 0; }
+		.app-menu-btn { display: inline-flex; margin-bottom: var(--space-4); }
+	}
+	@media (prefers-reduced-motion: reduce) { .app-nav { transition: none; } }
 }

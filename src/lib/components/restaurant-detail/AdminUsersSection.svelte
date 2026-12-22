@@ -19,7 +19,7 @@
   export let removeUserMutation: TanStackMutation<any, any, any>;
 </script>
 
-<div class="bg-white rounded-lg border border-gray-200 p-6">
+<div class="bg-surface rounded-lg border border-line p-6">
   <div class="flex items-center justify-between mb-4">
     <h3 class="text-lg font-semibold flex items-center">
       <Users class="w-5 h-5 mr-2" />
@@ -38,7 +38,7 @@
 
   <!-- Add User Form -->
   {#if showAddUserForm}
-    <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+    <div class="mb-6 p-4 bg-sunken rounded-lg">
       <div class="flex items-center justify-between mb-4">
         <h4 class="font-medium">Шинэ хэрэглэгч нэмэх</h4>
         <Button on:click={onResetForm} variant="secondary" size="sm">
@@ -89,23 +89,23 @@
   <!-- User List -->
   <div class="space-y-3">
     {#each restaurant.admin_users as user}
-      <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+      <div class="flex items-center space-x-3 p-3 bg-sunken rounded-lg">
         <div
-          class="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center"
+          class="w-10 h-10 rounded-full bg-action text-on-action flex items-center justify-center"
         >
           {user.first_name.charAt(0)}{user.last_name.charAt(0)}
         </div>
         <div class="flex-1">
           <p class="font-medium">{user.first_name} {user.last_name}</p>
-          <p class="text-sm text-gray-600">{user.email}</p>
-          <p class="text-xs text-gray-500">{user.phone}</p>
+          <p class="text-sm text-ink-muted">{user.email}</p>
+          <p class="text-[13px] text-ink-muted">{user.phone}</p>
           <div class="flex items-center mt-1">
             <div
               class="w-2 h-2 rounded-full mr-2"
-              class:bg-green-500={user.is_active}
-              class:bg-red-500={!user.is_active}
+              class:bg-success={user.is_active}
+              class:bg-danger={!user.is_active}
             ></div>
-            <span class="text-xs text-gray-500">
+            <span class="text-[13px] text-ink-muted">
               {user.is_active ? "Идэвхтэй" : "Идэвхгүй"}
             </span>
           </div>
@@ -115,7 +115,7 @@
           variant="secondary"
           size="sm"
           disabled={$removeUserMutation.isPending}
-          class="text-red-600 hover:text-red-700 hover:bg-red-50"
+          class="text-danger hover:text-danger hover:bg-danger-soft"
         >
           {#if $removeUserMutation.isPending}
             <CircularLoader size="xs" color="red" />

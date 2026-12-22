@@ -30,40 +30,40 @@
   <div class="flex items-center gap-2">
     <div class="relative flex-grow">
       <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-        <Search class="w-5 h-5 text-gray-400" />
+        <Search class="w-5 h-5 text-ink-subtle" />
       </span>
       <input
         type="text"
         placeholder="Хайх..."
         bind:value={searchTerm}
-        class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+        class="w-full pl-10 pr-4 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-ink focus:border-transparent text-sm"
       />
     </div>
     <Button
       variant="secondary"
       onclick={() => (showFilters = !showFilters)}
-      class_={showFilters ? "bg-primary-blue text-white" : ""}
+      class_={showFilters ? "bg-action text-on-action" : ""}
     >
       <Filter class="w-4 h-4" />
       <span>Шүүх</span>
       {#if hasActiveFilters}
-        <Badge variant="destructive" class_="ml-1 h-4 w-4 p-0 text-xs">!</Badge>
+        <Badge variant="destructive" class_="ml-1 h-4 w-4 p-0 text-[13px]">!</Badge>
       {/if}
     </Button>
   </div>
 
   <!-- Filter Panel -->
   {#if showFilters}
-    <div class="absolute top-full left-0 right-0 mt-1 z-50 p-4 bg-white rounded-lg border border-gray-200 shadow-lg">
+    <div class="absolute top-full left-0 right-0 mt-1 z-50 p-4 bg-surface rounded-lg border border-line shadow-[var(--shadow-pop)]">
       <div class="flex flex-wrap gap-4">
         <!-- Category Filter -->
         <div class="flex-1 min-w-0">
-          <label class="block text-sm font-medium text-gray-700 mb-2">Ангилал</label>
+          <label class="block text-sm font-medium text-ink-muted mb-2">Ангилал</label>
           <div class="flex flex-wrap gap-2">
             {#each categories as category}
               <Badge
                 variant={selectedCategories.includes(category.name) ? "default" : "secondary"}
-                class_="cursor-pointer hover:bg-primary-blue hover:text-white transition-colors"
+                class_="cursor-pointer hover:bg-action hover:text-on-action transition-colors"
                 onclick={() => onToggleCategory(category.name)}
               >
                 {category.name}
@@ -74,25 +74,25 @@
 
         <!-- Availability Filter -->
         <div class="flex-1 min-w-0">
-          <label class="block text-sm font-medium text-gray-700 mb-2">Статус</label>
+          <label class="block text-sm font-medium text-ink-muted mb-2">Статус</label>
           <div class="flex gap-2">
             <Badge
               variant={availabilityFilter === "all" ? "default" : "secondary"}
-              class_="cursor-pointer hover:bg-primary-blue hover:text-white transition-colors"
+              class_="cursor-pointer hover:bg-action hover:text-on-action transition-colors"
               onclick={() => (availabilityFilter = "all")}
             >
               Бүгд
             </Badge>
             <Badge
               variant={availabilityFilter === "available" ? "default" : "secondary"}
-              class_="cursor-pointer hover:bg-primary-blue hover:text-white transition-colors"
+              class_="cursor-pointer hover:bg-action hover:text-on-action transition-colors"
               onclick={() => (availabilityFilter = "available")}
             >
               Идэвхтэй
             </Badge>
             <Badge
               variant={availabilityFilter === "unavailable" ? "default" : "secondary"}
-              class_="cursor-pointer hover:bg-primary-blue hover:text-white transition-colors"
+              class_="cursor-pointer hover:bg-action hover:text-on-action transition-colors"
               onclick={() => (availabilityFilter = "unavailable")}
             >
               Идэвхгүй

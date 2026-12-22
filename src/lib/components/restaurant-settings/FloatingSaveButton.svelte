@@ -15,8 +15,8 @@
 
 {#if hasChanges}
   <div class="fixed bottom-6 right-6 z-[9999]">
-    <div class="bg-white rounded-lg shadow-xl border border-gray-200 p-4">
-      <p class="text-sm text-gray-700 mb-3 font-medium">Өөрчлөлт хадгалаагүй</p>
+    <div class="bg-surface rounded-lg shadow-[var(--shadow-pop)] border border-line p-4">
+      <p class="text-sm text-ink-muted mb-3 font-medium">Өөрчлөлт хадгалаагүй</p>
       <Button
         on:click={onSave}
         disabled={isSaving}

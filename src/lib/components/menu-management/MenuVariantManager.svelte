@@ -61,9 +61,9 @@
   ];
 </script>
 
-<div class="bg-white rounded-lg shadow p-6">
+<div class="bg-surface rounded-lg shadow p-6">
   <div class="flex items-center justify-between mb-4">
-    <h3 class="text-lg font-semibold text-gray-900">Хоолны хувилбарууд</h3>
+    <h3 class="text-lg font-semibold text-ink">Хоолны хувилбарууд</h3>
     <div class="flex items-center">
       <Input
         type="checkbox"
@@ -76,13 +76,13 @@
   </div>
 
   {#if !hasVariants}
-    <div class="text-center py-8 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+    <div class="text-center py-8 bg-sunken rounded-lg border-2 border-dashed border-line">
       <div class="flex flex-col items-center space-y-2">
-        <Star class="w-8 h-8 text-gray-400" />
-        <p class="text-gray-500 text-sm">
+        <Star class="w-8 h-8 text-ink-subtle" />
+        <p class="text-ink-muted text-sm">
           Энэ хоол нь зөвхөн нэг төрөлтэй. Олон хэмжээ эсвэл төрөл нэмэхийг хүсвэл дээрх товчийг идэвхжүүлнэ үү.
         </p>
-        <p class="text-xs text-gray-400">
+        <p class="text-[13px] text-ink-subtle">
           Жишээ нь: Пицца - Жижиг, Дунд, Том
         </p>
       </div>
@@ -93,7 +93,7 @@
       {#if variants.length > 0}
         <div class="space-y-3">
           {#each variants as variant, index (index)}
-            <div class="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg border transition-all duration-200 hover:shadow-sm">
+            <div class="flex items-center space-x-3 p-4 bg-sunken rounded-lg border transition-all duration-200 hover:shadow-[var(--shadow-card)]">
               <!-- Default indicator -->
               <button
                 type="button"
@@ -102,7 +102,7 @@
                 title={variant.is_default ? "Үндсэн хувилбар" : "Үндсэн болгох"}
               >
                 <Star 
-                  class="w-5 h-5 {variant.is_default ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300 hover:text-yellow-400'} transition-colors"
+                  class="w-5 h-5 {variant.is_default ? 'text-warning fill-yellow-500' : 'text-ink-subtle hover:text-warning'} transition-colors"
                 />
               </button>
 
@@ -134,7 +134,7 @@
               <!-- Remove button -->
               <button
                 type="button"
-                class="flex-shrink-0 p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-full transition-colors"
+                class="flex-shrink-0 p-2 text-danger hover:text-danger hover:bg-danger-soft rounded-full transition-colors"
                 on:click={() => removeVariant(index)}
                 title="Хувилбар устгах"
               >
@@ -158,7 +158,7 @@
 
       <!-- Validation Errors -->
       {#if errors["meta_data.variants"] || errors.variants}
-        <div class="mt-2 text-sm text-red-600 flex items-center">
+        <div class="mt-2 text-sm text-danger flex items-center">
           <AlertCircle class="w-4 h-4 mr-1" />
           {errors["meta_data.variants"] || errors.variants}
         </div>
@@ -166,12 +166,12 @@
 
       <!-- Info Section -->
       {#if variants.length > 0}
-        <div class="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+        <div class="mt-4 p-3 bg-info-soft border border-line rounded-lg">
           <div class="flex items-start space-x-2">
-            <AlertCircle class="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
-            <div class="text-sm text-blue-800">
+            <AlertCircle class="w-4 h-4 text-info mt-0.5 flex-shrink-0" />
+            <div class="text-sm text-info">
               <p class="font-medium">Хувилбарын заавар:</p>
-              <ul class="mt-1 space-y-1 text-blue-700">
+              <ul class="mt-1 space-y-1 text-info">
                 <li>• Одтой хувилбар нь үндсэн хувилбар юм.</li>
                 <li>• Хэрэглэгч анх үүнийг харна.</li>
                 <li>• Хамгийн багадаа 1 хувилбар байх ёстой.</li>

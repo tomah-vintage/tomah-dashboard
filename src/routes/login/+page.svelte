@@ -71,78 +71,61 @@
   <title>Нэвтрэх | Qpick</title>
 </svelte:head>
 
-<div
-  class="flex min-h-screen items-center justify-center bg-content-background font-sans"
->
-  <div class="relative w-full max-w-md rounded-xl bg-card-background p-8">
-    <h2 class="mb-8 text-center text-2xl font-bold text-gray-900">Нэвтрэх</h2>
-    <form on:submit|preventDefault={handleSubmit} class="space-y-6">
+<div class="grid min-h-screen place-items-center bg-bg p-4">
+  <div class="q-card w-full max-w-md">
+    <div class="q-card__body grid gap-6">
+      <div class="q-brand">
+        <span class="q-brand__mark" aria-hidden="true">T</span>
+        <div><b>Tomah</b><small>Рестораны самбар</small></div>
+      </div>
       <div>
+        <h1 class="text-[28px] font-bold leading-[34px] text-ink">Нэвтрэх</h1>
+        <p class="mt-1 text-ink-muted">Рестораныхаа самбарт и-мэйл, нууц үгээрээ нэвтэрнэ үү.</p>
+      </div>
+      <form on:submit|preventDefault={handleSubmit} class="grid gap-5" novalidate>
         <Input
           id="email"
           name="email"
-          label=""
-          placeholder="Имэйл, утасны дугаараа бичнэ үү"
+          label="И-мэйл"
+          type="email"
+          autocomplete="username"
+          placeholder="name@example.com"
           bind:value={email}
+          error={validationErrors.email?.[0]}
           required
         />
-        {#if validationErrors.email}
-          <p class="mt-1 text-sm text-status-error">
-            {validationErrors.email[0]}
-          </p>
-        {/if}
-      </div>
-      <div>
         <Input
           id="password"
           name="password"
-          label=""
+          label="Нууц үг"
           type={showPassword ? "text" : "password"}
-          placeholder="Нууц үгээ оруулна уу"
+          autocomplete="current-password"
+          class="pr-12"
           bind:value={password}
+          error={validationErrors.password?.[0]}
           required
         >
           <Button
             slot="action"
-            type="button"
+            variant="ghost"
+            size="sm"
+            icon
+            aria-label={showPassword ? "Нууц үг нуух" : "Нууц үг харах"}
             on:click={() => (showPassword = !showPassword)}
-            variant="tertiary"
           >
-            {#if showPassword}
-              <EyeOff class="h-5 w-5" />
-            {:else}
-              <Eye class="h-5 w-5" />
-            {/if}
+            {#if showPassword}<EyeOff size={20} strokeWidth={1.75} />{:else}<Eye size={20} strokeWidth={1.75} />{/if}
           </Button>
         </Input>
-        {#if validationErrors.password}
-          <p class="mt-1 text-sm text-status-error">
-            {validationErrors.password[0]}
-          </p>
+        {#if $loginMutation.isError}
+          <div class="q-notice q-notice--danger" role="alert">
+            <p><strong>Нэвтэрч чадсангүй</strong>{$loginMutation.error?.message}</p>
+          </div>
         {/if}
-      </div>
-      {#if $loginMutation.isError}
-        <p class="text-sm text-status-error">
-          {$loginMutation.error?.message}
-        </p>
-      {/if}
-
-      <Button type="submit" class="w-full" disabled={$loginMutation.isPending}>
-        {#if $loginMutation.isPending}
-          Нэвтэрч байна...
-        {:else}
-          Үргэлжлүүлэх
-        {/if}
-      </Button>
-    </form>
-
-    <div class="mt-6 text-center">
-      <button
-        type="button"
-        on:click={() => goto(`/forgot-password`)}
-        class="text-sm font-medium text-primary-blue hover:underline bg-transparent border-none cursor-pointer"
-        >Нууц үгээ мартсан уу?</button
-      >
+        <Button variant="primary" type="submit" class="w-full" disabled={$loginMutation.isPending}>
+          {$loginMutation.isPending ? "Нэвтэрч байна…" : "Нэвтрэх"}
+        </Button>
+      </form>
+      <a class="q-link justify-self-center" href="{base}/forgot-password">Нууц үгээ мартсан уу?</a>
     </div>
   </div>
 </div>

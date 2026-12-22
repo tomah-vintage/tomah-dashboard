@@ -1,13 +1,12 @@
 <script lang="ts">
-  import type { ComponentType } from "svelte";
 
-  export let icon: ComponentType;
+  export let icon: any; // lucide icons are Svelte 5 components, not ComponentType
   export let title: string;
   export let description: string;
 </script>
 
-<div class="text-center py-12">
-  <svelte:component this={icon} class="w-16 h-16 mx-auto text-gray-300 mb-4" />
-  <h3 class="text-lg font-medium text-gray-900 mb-2">{title}</h3>
-  <p class="text-gray-500">{description}</p>
+<div class="q-empty">
+  <span class="q-empty__icon"><svelte:component this={icon} aria-hidden="true" /></span>
+  <h3>{title}</h3>
+  <p>{description}</p>
 </div>

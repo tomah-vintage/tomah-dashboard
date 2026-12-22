@@ -1,27 +1,25 @@
 <script lang="ts">
+  // Dialog shell: design/system/README.md (radius-lg, shadow-pop, scrim). Content supplies its own title.
   import { X } from "@lucide/svelte";
 
   export let isOpen: boolean;
   export let onClose: () => void;
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
+<svelte:window on:keydown={(e) => isOpen && e.key === "Escape" && onClose()} />
+
 {#if isOpen}
-  <!-- svelte-ignore a11y_click_events_have_key_events -->
-  <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-opacity-50"
-    style="background-color: rgba(0, 0, 0, 0.2);"
-    on:click={onClose}
-  >
+  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+  <div class="fixed inset-0 z-50 grid place-items-center bg-scrim p-4" on:click={onClose}>
     <div
-      class="relative bg-white rounded-lg shadow-xl p-8 w-full max-w-md"
+      class="q-card relative w-full max-w-md rounded-lg p-6"
+      style="box-shadow: var(--shadow-pop)"
+      role="dialog"
+      aria-modal="true"
       on:click|stopPropagation
     >
-      <button
-        class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
-        on:click={onClose}
-      >
-        <X class="w-6 h-6" />
+      <button type="button" class="q-btn q-btn--ghost q-btn--icon absolute right-3 top-3" on:click={onClose} aria-label="Хаах">
+        <X size={20} strokeWidth={1.75} />
       </button>
       <slot />
     </div>

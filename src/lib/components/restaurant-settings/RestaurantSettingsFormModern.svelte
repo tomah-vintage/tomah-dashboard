@@ -100,15 +100,15 @@
   <div class="space-y-8">
     <BasicInfoSection />
 
-    <div class="border-t border-gray-200"></div>
+    <div class="border-t border-line"></div>
 
     <LocationSection />
 
-    <div class="border-t border-gray-200"></div>
+    <div class="border-t border-line"></div>
 
     <OperatingHoursSection />
 
-    <div class="border-t border-gray-200"></div>
+    <div class="border-t border-line"></div>
 
     <PaymentCredentialsSection />
 
@@ -116,6 +116,6 @@
   </div>
 {:else}
   <div class="text-center py-8">
-    <p class="text-gray-500">Рестораны мэдээлэл олдсонгүй</p>
+    <p class="text-ink-muted">Рестораны мэдээлэл олдсонгүй</p>
   </div>
 {/if}

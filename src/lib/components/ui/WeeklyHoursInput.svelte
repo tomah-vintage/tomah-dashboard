@@ -127,8 +127,8 @@
 <div class="space-y-4">
   <div class="flex items-center justify-between">
     <div>
-      <h3 class="text-lg font-medium text-gray-900">Ажлын цаг</h3>
-      <p class="text-sm text-gray-600">
+      <h3 class="text-lg font-medium text-ink">Ажлын цаг</h3>
+      <p class="text-sm text-ink-muted">
         Долоо хоногийн өдөр бүрийн ажлын цагийг тохируулна уу
       </p>
     </div>
@@ -140,19 +140,19 @@
       {@const dayName = dayId ? DAY_NAMES_MN[dayId] : ""}
       {@const hours = weeklyHours[day]}
 
-      <div class="bg-white border border-gray-200 rounded-lg p-4">
+      <div class="bg-surface border border-line rounded-lg p-4">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center space-x-3">
-            <span class="text-sm font-medium text-gray-900 w-16">{dayName}</span
+            <span class="text-sm font-medium text-ink w-16">{dayName}</span
             >
             <label class="flex items-center space-x-2">
               <input
                 type="checkbox"
                 checked={hours.isClosed}
                 on:change={() => toggleDayClosed(day)}
-                class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                class="rounded border-line text-info focus:ring-ink"
               />
-              <span class="text-sm text-gray-600">Амралтын өдөр</span>
+              <span class="text-sm text-ink-muted">Амралтын өдөр</span>
             </label>
           </div>
 
@@ -160,7 +160,7 @@
             <button
               type="button"
               on:click={() => copyToAllDays(day)}
-              class="text-xs text-blue-600 hover:text-blue-800 px-2 py-1 rounded border border-blue-200 hover:bg-blue-50 transition-colors"
+              class="text-[13px] text-info hover:text-info px-2 py-1 rounded border border-line hover:bg-info-soft transition-colors"
             >
               Бүгдэд хуулах
             </button>
@@ -170,7 +170,7 @@
         {#if !hours.isClosed}
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1"
+              <label class="block text-[13px] font-medium text-ink-muted mb-1"
                 >Нээх цаг</label
               >
               <input
@@ -179,11 +179,11 @@
                 step="60"
                 on:input={(e) =>
                   updateDayHours(day, "open", e.currentTarget.value)}
-                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm [&::-webkit-datetime-edit-ampm-field]:hidden"
+                class="w-full px-3 py-2 border border-line rounded-md shadow-[var(--shadow-card)] focus:ring-ink focus:border-ink text-sm [&::-webkit-datetime-edit-ampm-field]:hidden"
               />
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1"
+              <label class="block text-[13px] font-medium text-ink-muted mb-1"
                 >Хаах цаг</label
               >
               <input
@@ -192,13 +192,13 @@
                 step="60"
                 on:input={(e) =>
                   updateDayHours(day, "close", e.currentTarget.value)}
-                class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm [&::-webkit-datetime-edit-ampm-field]:hidden"
+                class="w-full px-3 py-2 border border-line rounded-md shadow-[var(--shadow-card)] focus:ring-ink focus:border-ink text-sm [&::-webkit-datetime-edit-ampm-field]:hidden"
               />
             </div>
           </div>
         {:else}
           <div class="text-center py-4">
-            <span class="text-sm text-gray-500 italic">Амралтын өдөр</span>
+            <span class="text-sm text-ink-muted italic">Амралтын өдөр</span>
           </div>
         {/if}
       </div>

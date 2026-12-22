@@ -87,12 +87,12 @@
     aria-modal="true"
     aria-labelledby="modal-title"
   >
-    <div class="w-full max-w-2xl p-6 bg-white rounded-lg shadow-lg max-h-[90vh] overflow-y-auto">
+    <div class="w-full max-w-2xl p-6 bg-surface rounded-lg shadow-[var(--shadow-pop)] max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h2 id="modal-title" class="text-xl font-bold">{modalTitle}</h2>
         <button
           on:click={closeModal}
-          class="text-gray-500 hover:text-gray-700"
+          class="text-ink-muted hover:text-ink-muted"
           aria-label="Хаах"
         >
           <X class="w-5 h-5" />
@@ -111,27 +111,27 @@
       <!-- Restaurant List -->
       <div class="space-y-2 mb-6 max-h-96 overflow-y-auto">
         {#if $allRestaurantsQuery.isLoading}
-          <div class="text-gray-600">Ресторан уншиж байна...</div>
+          <div class="text-ink-muted">Ресторан уншиж байна...</div>
         {:else if $allRestaurantsQuery.isError}
-          <div class="text-red-600">Алдаа: {$allRestaurantsQuery.error?.message}</div>
+          <div class="text-danger">Алдаа: {$allRestaurantsQuery.error?.message}</div>
         {:else if filteredRestaurants.length === 0}
-          <div class="text-gray-600">
+          <div class="text-ink-muted">
             {searchValue.trim() ? 'Хайлтад тохирох ресторан олдсонгүй.' : 'Ресторан олдсонгүй.'}
           </div>
         {:else}
           {#each filteredRestaurants as restaurant (restaurant.id)}
-            <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+            <label class="flex items-center p-3 border border-line rounded-lg hover:bg-hover cursor-pointer">
               <input
                 type="checkbox"
                 checked={selectedRestaurantIds.has(restaurant.id)}
                 on:change={() => toggleRestaurant(restaurant.id)}
-                class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                class="w-4 h-4 text-info border-line rounded focus:ring-ink"
               />
               <div class="ml-3 flex-1">
                 <RestaurantCard {restaurant} size="sm" showImage={true} />
               </div>
               {#if attachedRestaurantIds.has(restaurant.id)}
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[13px] font-medium bg-success-soft text-success">
                   Одоо холбогдсон
                 </span>
               {/if}

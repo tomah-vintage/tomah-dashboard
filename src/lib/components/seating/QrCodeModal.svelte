@@ -84,7 +84,7 @@
       <div class="flex justify-center" id="qr-code-container">
         <img src={qrCodeUrl} alt="QR Code for table {table?.table_number}" />
       </div>
-      <p class="text-sm text-gray-500 mt-2">
+      <p class="text-sm text-ink-muted mt-2">
         Энэ QR кодыг уншуулж, энэ ширээний цэсийг харна уу.
       </p>
     {:else}

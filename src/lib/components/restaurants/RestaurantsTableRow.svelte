@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Thumb from "$lib/components/ui/Thumb.svelte";
   import { Pencil, Star, DollarSign, Calendar } from "@lucide/svelte";
   import type { AdminRestaurantListItem } from "$lib/types/restaurant";
   import { goto } from "$app/navigation";
@@ -17,19 +18,19 @@
   }
 
   function getSubscriptionStatusColor(status: string | undefined): string {
-    if (!status) return 'bg-gray-100 text-gray-800';
+    if (!status) return 'bg-sunken text-ink';
     switch (status.toLowerCase()) {
       case 'active':
-        return 'bg-green-100 text-green-800';
+        return 'bg-success-soft text-success';
       case 'expired':
       case 'canceled':
-        return 'bg-red-100 text-red-800';
+        return 'bg-danger-soft text-danger';
       case 'trial':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-info-soft text-info';
       case 'past_due':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-warning-soft text-warning';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-sunken text-ink';
     }
   }
 
@@ -53,7 +54,7 @@
 </script>
 
 <tr
-  class="border-t hover:bg-gray-100 cursor-pointer"
+  class="border-t hover:bg-hover cursor-pointer"
   on:click={handleRowClick}
   on:keydown={(e) =>
     e.key === "Enter" && goto(`${base}/restaurants/${restaurant.id}`)}
@@ -67,7 +68,7 @@
       {#if restaurant.highlights && restaurant.highlights.length > 0}
         <div class="flex gap-1">
           {#each restaurant.highlights.slice(0, 2) as highlight}
-            <Badge variant="outline" class_="text-xs" style="color: {highlight.color}; border-color: {highlight.color};">
+            <Badge variant="outline" class_="text-[13px]" style="color: {highlight.color}; border-color: {highlight.color};">
               {highlight.display_name}
             </Badge>
           {/each}
@@ -78,28 +79,21 @@
 
   <!-- Logo -->
   <td class="p-3">
-    <img
-      src={restaurant.logo}
-      alt={restaurant.name}
-      class="h-10 w-10 rounded-md object-cover"
-      on:error={(e) => {
-        e.currentTarget.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" fill="%23f3f4f6"/><text x="20" y="25" text-anchor="middle" fill="%236b7280" font-size="12">Зураг байхгүй</text></svg>';
-      }}
-    />
+    <Thumb name={restaurant.name} src={restaurant.logo} />
   </td>
 
   <!-- Revenue -->
   <td class="p-3">
     <div class="flex items-center gap-1">
-      <DollarSign class="h-4 w-4 text-green-600" />
-      <span class="text-sm font-medium text-green-600">{formatRevenue(restaurant.total_revenue)}</span>
+      <DollarSign class="h-4 w-4 text-success" />
+      <span class="text-sm font-medium text-success">{formatRevenue(restaurant.total_revenue)}</span>
     </div>
   </td>
 
   <!-- Rating -->
   <td class="p-3">
     <div class="flex items-center gap-1">
-      <Star class="h-4 w-4 text-yellow-500 fill-current" />
+      <Star class="h-4 w-4 text-warning fill-current" />
       <span class="text-sm">{restaurant.average_rating?.toFixed(1) || 'Байхгүй'}</span>
     </div>
   </td>
@@ -108,14 +102,14 @@
   <td class="p-3">
     <div class="space-y-1">
       <div class="flex items-center gap-1">
-        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium {getSubscriptionStatusColor(restaurant.subscription?.status)}">
+        <span class="inline-flex items-center px-2 py-1 rounded-full text-[13px] font-medium {getSubscriptionStatusColor(restaurant.subscription?.status)}">
           {getSubscriptionStatusLabel(restaurant.subscription?.status)}
         </span>
       </div>
-      <div class="text-xs text-gray-600">
+      <div class="text-[13px] text-ink-muted">
         {restaurant.subscription?.plan_name || 'Байхгүй'}
       </div>
-      <div class="flex items-center gap-1 text-xs text-gray-500">
+      <div class="flex items-center gap-1 text-[13px] text-ink-muted">
         <Calendar class="h-3 w-3" />
         {restaurant.subscription?.days_until_expiry || 0} өдөр үлдсэн
       </div>
@@ -123,7 +117,7 @@
   </td>
 
   <!-- Created Date -->
-  <td class="p-3 text-sm text-gray-600">
+  <td class="p-3 text-sm text-ink-muted">
     {new Date(restaurant.created_at).toLocaleDateString("mn-MN", {
       year: "numeric",
       month: "short",

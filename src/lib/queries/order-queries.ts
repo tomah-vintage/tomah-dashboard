@@ -1,34 +1,33 @@
 import { createQuery, createMutation, useQueryClient } from '@tanstack/svelte-query';
 import { apiFetch } from '$lib/utils/api';
 import { PUBLIC_BACKEND_URL } from '$env/static/public';
+import { derived, readable, type Readable } from 'svelte/store';
 import type { Order, OrderListResponse, OrderFilters, OrderStatus, DateRange } from '$lib/types/order';
 
-export function createGetOrdersQuery(filters: OrderFilters = {}) {
+export function ordersUrl(filters: OrderFilters = {}) {
 	const queryParams = new URLSearchParams();
-	
-	if (filters.restaurant) queryParams.append('restaurant', filters.restaurant);
-	if (filters.user) queryParams.append('user', filters.user);
-	if (filters.order_status) queryParams.append('order_status', filters.order_status);
-	if (filters.order_type) queryParams.append('order_type', filters.order_type);
-	if (filters.created_at__gte) queryParams.append('created_at__gte', filters.created_at__gte);
-	if (filters.created_at__lte) queryParams.append('created_at__lte', filters.created_at__lte);
-	if (filters.date_range) queryParams.append('date_range', filters.date_range);
-	if (filters.search) queryParams.append('search', filters.search);
-	if (filters.page) queryParams.append('page', filters.page.toString());
-	if (filters.page_size) queryParams.append('page_size', filters.page_size.toString());
+	for (const [key, value] of Object.entries(filters)) {
+		if (value !== undefined && value !== null && value !== '') queryParams.append(key, String(value));
+	}
+	const qs = queryParams.toString();
+	return `${PUBLIC_BACKEND_URL}/api/order/${qs ? '?' + qs : ''}`;
+}
 
-	const url = `${PUBLIC_BACKEND_URL}/api/order/${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
-
-	return createQuery({
-		queryKey: ['orders', filters],
-		queryFn: (): Promise<OrderListResponse> => apiFetch(url, {}, 'json')
-	});
+export function createGetOrdersQuery(filters: OrderFilters | Readable<OrderFilters> = {}, refetchInterval?: number) {
+	const store = 'subscribe' in filters ? filters : readable(filters);
+	return createQuery(
+		derived(store, (f) => ({
+			queryKey: ['orders', f],
+			queryFn: () => apiFetch<OrderListResponse>(ordersUrl(f)),
+			refetchInterval
+		}))
+	);
 }
 
 export function createGetOrderQuery(orderId: string) {
 	return createQuery({
 		queryKey: ['orders', orderId],
-		queryFn: (): Promise<Order> => apiFetch(`${PUBLIC_BACKEND_URL}/api/order/${orderId}/`, {}, 'json'),
+		queryFn: (): Promise<Order> => apiFetch(`${PUBLIC_BACKEND_URL}/api/order/${orderId}/`, {}),
 		enabled: !!orderId
 	});
 }
@@ -41,7 +40,7 @@ export function createUpdateOrderStatusMutation() {
 			apiFetch(`${PUBLIC_BACKEND_URL}/api/order/${data.id}/`, {
 				method: 'PATCH',
 				body: JSON.stringify({ order_status: data.status })
-			}, 'json'),
+			}),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['orders'] });
 		}
@@ -56,7 +55,7 @@ export function createCancelOrderMutation() {
 			apiFetch(`${PUBLIC_BACKEND_URL}/api/order/${orderId}/`, {
 				method: 'PATCH',
 				body: JSON.stringify({ order_status: 'CANCELLED' })
-			}, 'json'),
+			}),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['orders'] });
 		}

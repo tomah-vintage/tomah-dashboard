@@ -12,9 +12,9 @@
   $: pageNumbers = generatePageNumbers(currentPage, totalPages);
 </script>
 
-<div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
+<div class="px-6 py-4 border-t border-line bg-sunken">
   <div class="flex items-center justify-between">
-    <div class="text-sm text-gray-700">
+    <div class="text-sm text-ink-muted">
       {currentPage}/{totalPages} хуудас ({totalCount} нийт захиалга)
     </div>
     <div class="flex space-x-2">

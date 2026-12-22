@@ -53,15 +53,15 @@
 <div class="max-w-7xl mx-auto">
   <!-- Header Section -->
   <div
-    class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6"
+    class="bg-surface rounded-xl shadow-[var(--shadow-card)] border border-line overflow-hidden mb-6"
   >
     <div
-      class="bg-gradient-to-r from-blue-600 to-blue-700 px-8 py-6 text-white"
+      class="border-b border-line px-8 py-6 text-ink"
     >
       <div class="flex items-center">
-        <div class="p-3 bg-white/10 rounded-lg mr-4">
+        <div class="p-3 bg-sunken rounded-lg mr-4">
           <svg
-            class="w-8 h-8 text-white"
+            class="w-8 h-8 text-ink-muted"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -82,7 +82,7 @@
         </div>
         <div>
           <h1 class="text-2xl font-bold">Рестораны тохиргоо</h1>
-          <p class="text-blue-100 mt-1">
+          <p class="text-info mt-1">
             Рестораны мэдээлэл, байршил, ажлын цагийг эндээс тохируулна уу
           </p>
         </div>
@@ -95,8 +95,8 @@
     <!-- Sidebar Navigation -->
     <div class="hidden lg:block w-64 flex-shrink-0">
       <div class="sticky top-20">
-        <nav class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-          <h3 class="text-sm font-semibold text-gray-900 mb-3 px-3">
+        <nav class="bg-surface rounded-xl shadow-[var(--shadow-card)] border border-line p-4">
+          <h3 class="text-sm font-semibold text-ink mb-3 px-3">
             Тохиргооны хэсгүүд
           </h3>
           <ul class="space-y-1">
@@ -106,8 +106,8 @@
                   on:click={() => scrollToSection(section.id)}
                   class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 {activeSection ===
                   section.id
-                    ? 'bg-blue-50 text-blue-700 border-l-2 border-blue-600 pl-[10px]'
-                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}"
+                    ? 'bg-info-soft text-info border-l-2 border-info pl-[10px]'
+                    : 'text-ink-muted hover:bg-hover hover:text-ink'}"
                 >
                   <svelte:component
                     this={section.icon}
@@ -131,8 +131,8 @@
             on:click={() => scrollToSection(section.id)}
             class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-200 flex-shrink-0 {activeSection ===
             section.id
-              ? 'bg-blue-600 text-white shadow-md'
-              : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'}"
+              ? 'bg-action text-on-action shadow-[var(--shadow-card)]'
+              : 'bg-surface text-ink-muted border border-line hover:bg-hover'}"
           >
             <svelte:component this={section.icon} size={16} />
             <span>{section.label}</span>
@@ -144,7 +144,7 @@
     <!-- Main Content -->
     <div class="flex-1 min-w-0">
       <div
-        class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+        class="bg-surface rounded-xl shadow-[var(--shadow-card)] border border-line overflow-hidden"
       >
         <div class="p-6 lg:p-8">
           <RestaurantSettingsFormModern {restaurantId} />

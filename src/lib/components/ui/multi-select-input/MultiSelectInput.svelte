@@ -71,8 +71,8 @@
   {/if}
   <div
     class="flex items-center border rounded-md {error
-      ? 'border-red-500'
-      : 'border-gray-300'}"
+      ? 'border-danger'
+      : 'border-line'}"
   >
     <div class="flex flex-wrap gap-2 p-2 flex-grow">
       {#each value as categoryId (categoryId)}
@@ -81,12 +81,12 @@
         )}
         {#if category}
           <span
-            class="flex items-center bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded-full"
+            class="flex items-center bg-info-soft text-info text-sm font-medium px-2.5 py-0.5 rounded-full"
           >
             {category.name}
             <button
               type="button"
-              class="ml-1 p-0.5 rounded-full hover:bg-blue-200"
+              class="ml-1 p-0.5 rounded-full hover:bg-info-soft"
               onclick={() => removeCategory(categoryId)}
             >
               <X class="w-3 h-3" />
@@ -110,22 +110,22 @@
       class="p-2"
       onclick={() => (showSuggestions = !showSuggestions)}
     >
-      <ChevronDown class="w-5 h-5 text-gray-500" />
+      <ChevronDown class="w-5 h-5 text-ink-muted" />
     </button>
   </div>
 
   {#if error}
-    <p class="text-red-500 text-sm mt-1">{error}</p>
+    <p class="text-danger text-sm mt-1">{error}</p>
   {/if}
 
   {#if showSuggestions && filteredSuggestions.length > 0}
     <ul
-      class="absolute z-10 w-full bg-white border border-gray-300 rounded-md mt-1 max-h-60 overflow-y-auto suggestions-list shadow-md"
+      class="absolute z-10 w-full bg-surface border border-line rounded-md mt-1 max-h-60 overflow-y-auto suggestions-list shadow-[var(--shadow-card)]"
     >
       {#each filteredSuggestions as category (category.id)}
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         <li
-          class="p-2 cursor-pointer hover:bg-gray-100"
+          class="p-2 cursor-pointer hover:bg-hover"
           onmousedown={(e) => {
             e.preventDefault();
             addCategory(category);

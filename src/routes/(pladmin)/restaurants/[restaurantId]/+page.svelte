@@ -150,17 +150,17 @@
   <title>{restaurant?.name || "Ресторан"} | Админ</title>
 </svelte:head>
 
-<div class="min-h-screen bg-gray-50">
+<div class="min-h-screen bg-sunken">
   <!-- Header Section -->
-  <div class="bg-white border-b border-gray-200 shadow-sm">
+  <div class="bg-surface border-b border-line shadow-[var(--shadow-card)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="py-6">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-3xl font-bold text-gray-900">
+            <h1 class="text-3xl font-bold text-ink">
               {restaurant?.name || "Ресторан"}
             </h1>
-            <p class="mt-1 text-sm text-gray-500">
+            <p class="mt-1 text-sm text-ink-muted">
               Рестораны дэлгэрэнгүй мэдээлэл болон удирдлага
             </p>
           </div>
@@ -183,11 +183,11 @@
     {#if isLoading}
       <div class="flex items-center justify-center py-12">
         <CircularLoader size="md" color="blue" />
-        <span class="ml-3 text-gray-600">Ачааллаж байна...</span>
+        <span class="ml-3 text-ink-muted">Ачааллаж байна...</span>
       </div>
     {:else if isError}
       <div class="text-center py-10">
-        <p class="text-red-600">
+        <p class="text-danger">
           Алдаа гарлаа: {error?.message || "Тодорхойгүй алдаа"}
         </p>
       </div>
@@ -231,8 +231,8 @@
 
           <!-- Restaurant Images -->
           {#if restaurant.restaurant_img_urls && restaurant.restaurant_img_urls.length > 0}
-            <div class="bg-white rounded-lg border border-gray-200 p-6">
-              <h3 class="text-lg font-semibold mb-4 text-gray-900">
+            <div class="bg-surface rounded-lg border border-line p-6">
+              <h3 class="text-lg font-semibold mb-4 text-ink">
                 Рестораны зургууд
               </h3>
               <div class="grid grid-cols-2 gap-2">

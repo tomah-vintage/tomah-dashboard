@@ -23,11 +23,11 @@ export const createAddTableMutation = () => {
 				body: JSON.stringify(newTable)
 			}),
 		onSuccess: () => {
-			toast.success('Table added successfully!');
+			toast.success('Ширээ нэмэгдлээ');
 			queryClient.invalidateQueries({ queryKey: ['tables'] });
 		},
 		onError: (error) => {
-			toast.error(`Error adding table: ${error.message}`);
+			toast.error(`Ширээ нэмж чадсангүй: ${error.message}`);
 		}
 	});
 };
@@ -42,11 +42,10 @@ export const createUpdateTableMutation = () => {
 				body: JSON.stringify(table)
 			}),
 		onSuccess: () => {
-			toast.success('Table updated successfully!');
 			queryClient.invalidateQueries({ queryKey: ['tables'] });
 		},
 		onError: (error) => {
-			toast.error(`Error updating table: ${error.message}`);
+			toast.error(`Ширээ хадгалж чадсангүй: ${error.message}`);
 		}
 	});
 };
@@ -59,11 +58,11 @@ export const createDeleteTableMutation = () => {
 				method: 'DELETE'
 			}),
 		onSuccess: () => {
-			toast.success('Table deleted successfully!');
+			toast.success('Ширээ устгагдлаа');
 			queryClient.invalidateQueries({ queryKey: ['tables'] });
 		},
 		onError: (error) => {
-			toast.error(`Error deleting table: ${error.message}`);
+			toast.error(`Ширээ устгаж чадсангүй: ${error.message}`);
 		}
 	});
 };

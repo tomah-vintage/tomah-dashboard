@@ -1,10 +1,10 @@
 <script lang="ts">
-  import MenuManagementForm from "$lib/components/menu-management/MenuManagementForm.svelte";
+  import MenuItemEditor from "$lib/components/menu-management/MenuItemEditor.svelte";
   export let data;
 </script>
 
 <svelte:head>
-  <title>Шинэ цэс нэмэх | Qpick</title>
+  <title>Хоол нэмэх | Qpick</title>
 </svelte:head>
 
-<MenuManagementForm restaurantId={data.user!.restaurant.id} />
+<MenuItemEditor restaurantId={data.user!.restaurant.id} />

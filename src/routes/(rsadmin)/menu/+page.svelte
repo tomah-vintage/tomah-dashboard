@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-  <title>Цэсний удирдлага | Qpick</title>
+  <title>Хоолнууд | Qpick</title>
 </svelte:head>
 
 <MenuManagementMain />

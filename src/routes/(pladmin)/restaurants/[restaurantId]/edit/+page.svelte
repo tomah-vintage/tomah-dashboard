@@ -3,7 +3,7 @@
   import { goto } from "$app/navigation";
   import { base } from "$app/paths";
   import { onMount } from "svelte";
-  import { ChevronRight, Save, X } from "@lucide/svelte";
+  import { ChevronRight, ImageOff, Save, X } from "@lucide/svelte";
   import { Button } from "$lib/components/ui/button";
   import { Input } from "$lib/components/ui/input";
   import MapPicker from "$lib/components/ui/map-picker/MapPicker.svelte";
@@ -114,26 +114,26 @@
   <title>Ресторан засах | Qpick</title>
 </svelte:head>
 
-<div class="min-h-screen bg-gray-50">
+<div class="min-h-screen bg-sunken">
   <!-- Header Section -->
-  <div class="bg-white border-b border-gray-200 shadow-sm">
+  <div class="bg-surface border-b border-line shadow-[var(--shadow-card)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <!-- Breadcrumbs -->
-      <div class="flex items-center space-x-2 text-sm text-gray-500 py-4">
-        <div class="h-4 w-1 bg-blue-600 rounded-sm"></div>
-        <a href="{base}/restaurants" class="hover:text-blue-600 transition-colors">Ресторанууд</a>
-        <ChevronRight size={16} class="text-gray-400" />
-        <a href="{base}/restaurants/{restaurant?.id}" class="hover:text-blue-600 transition-colors">{restaurant?.name || 'Ресторан'}</a>
-        <ChevronRight size={16} class="text-gray-400" />
-        <span class="font-medium text-gray-900">Засах</span>
+      <div class="flex items-center space-x-2 text-sm text-ink-muted py-4">
+        <div class="h-4 w-1 bg-action rounded-sm"></div>
+        <a href="{base}/restaurants" class="hover:text-info transition-colors">Ресторанууд</a>
+        <ChevronRight size={16} class="text-ink-subtle" />
+        <a href="{base}/restaurants/{restaurant?.id}" class="hover:text-info transition-colors">{restaurant?.name || 'Ресторан'}</a>
+        <ChevronRight size={16} class="text-ink-subtle" />
+        <span class="font-medium text-ink">Засах</span>
       </div>
     </div>
   </div>
 
   <!-- Main Content -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <h1 class="text-2xl font-bold text-gray-900 mb-8">Ресторан засах - {restaurant?.name || 'Ресторан'}</h1>
+    <div class="bg-surface rounded-lg shadow-[var(--shadow-card)] border border-line p-6">
+      <h1 class="text-2xl font-bold text-ink mb-8">Ресторан засах - {restaurant?.name || 'Ресторан'}</h1>
 
     <form
       method="POST"
@@ -163,12 +163,12 @@
                 class="w-20 h-20 rounded-lg object-cover border"
               />
             {:else}
-              <div class="w-20 h-20 rounded-lg bg-gray-200 border flex items-center justify-center">
-                <span class="text-gray-500 text-xs">Лого байхгүй</span>
+              <div class="w-20 h-20 rounded-lg bg-sunken border flex items-center justify-center">
+                <span class="text-ink-muted text-[13px]">Лого байхгүй</span>
               </div>
             {/if}
             <div class="flex-1">
-              <p class="text-sm text-gray-600 mb-2">Одоогийн лого</p>
+              <p class="text-sm text-ink-muted mb-2">Одоогийн лого</p>
               <ImageUploader
                 id="logo-uploader"
                 name="logo_file"
@@ -184,7 +184,7 @@
         <div class="flex flex-col gap-4">
           <h2 class="text-lg font-bold">Рестораны зургууд</h2>
           <div class="mb-4">
-            <p class="text-sm text-gray-600 mb-2">Одоогийн зургууд:</p>
+            <p class="text-sm text-ink-muted mb-2">Одоогийн зургууд:</p>
             {#if restaurant?.restaurant_img_urls && restaurant.restaurant_img_urls.length > 0}
               <div class="grid grid-cols-4 gap-2">
                 {#each restaurant.restaurant_img_urls as imgUrl}
@@ -196,8 +196,9 @@
                 {/each}
               </div>
             {:else}
-              <div class="text-gray-500 text-sm py-4 border border-dashed rounded-md text-center">
-                Зураг байхгүй
+              <div class="flex items-center gap-2 rounded-md bg-sunken px-4 py-4 text-ink-subtle">
+                <ImageOff class="size-5" strokeWidth={1.75} aria-hidden="true" />
+                <span>Одоогоор зураг алга</span>
               </div>
             {/if}
           </div>

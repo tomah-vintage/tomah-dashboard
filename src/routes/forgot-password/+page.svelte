@@ -32,16 +32,17 @@
   <title>Нууц үг сэргээх | Qpick</title>
 </svelte:head>
 
-<div
-  class="flex min-h-screen items-center justify-center bg-content-background font-sans"
->
-  <div class="w-full max-w-md rounded-xl bg-card-background p-8">
-    <h2 class="mb-2 text-center text-2xl font-bold text-gray-900">
-      Нууц үг мартсан уу?
-    </h2>
-    <p class="mb-8 text-center text-sm text-gray-600">
-      Бүртгэлтэй имэйл хаягаа оруулбал нууц үг сэргээх холбоос илгээх болно
-    </p>
+<div class="grid min-h-screen place-items-center bg-bg p-4">
+  <div class="q-card w-full max-w-md">
+    <div class="q-card__body grid gap-6">
+    <div class="q-brand">
+      <span class="q-brand__mark" aria-hidden="true">T</span>
+      <div><b>Tomah</b><small>Рестораны самбар</small></div>
+    </div>
+    <div>
+      <h1 class="text-[28px] font-bold leading-[34px] text-ink">Нууц үг мартсан уу?</h1>
+      <p class="mt-1 text-ink-muted">Бүртгэлтэй и-мэйл хаягаа оруулбал нууц үг сэргээх код илгээнэ.</p>
+    </div>
 
     <form
       method="POST"
@@ -52,49 +53,34 @@
           await update();
         };
       }}
-      class="space-y-6"
+      class="grid gap-5"
     >
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <Input
         id="email"
         name="email"
         type="email"
-        label=""
-        placeholder="Имэйл хаягаа оруулна уу"
+        label="И-мэйл"
+        autocomplete="username"
+        placeholder="name@example.com"
         bind:value={email}
         required
         disabled={isLoading}
       />
 
       {#if form?.message}
-        <p
-          class="text-sm {form?.success
-            ? 'text-status-success'
-            : 'text-status-error'}"
-        >
-          {form.message}
-        </p>
+        <div class="q-notice {form?.success ? 'q-notice--success' : 'q-notice--danger'}" role="alert">
+          <p>{form.message}</p>
+        </div>
       {/if}
 
-      <div class="space-y-4">
-        <Button type="submit" class="w-full" disabled={isLoading}>
-          {#if isLoading}
-            Илгээж байна...
-          {:else}
-            Нууц үг сэргээх холбоос илгээх
-          {/if}
-        </Button>
-
-        <Button
-          type="button"
-          variant="tertiary"
-          class="w-full"
-          on:click={goBack}
-          disabled={isLoading}
-        >
-          Нэвтрэх хуудас руу буцах
-        </Button>
-      </div>
+      <Button type="submit" variant="primary" class="w-full" disabled={isLoading}>
+        {isLoading ? "Илгээж байна..." : "Код илгээх"}
+      </Button>
+      <Button variant="ghost" class="w-full" on:click={goBack} disabled={isLoading}>
+        Нэвтрэх хуудас руу буцах
+      </Button>
     </form>
+    </div>
   </div>
 </div>

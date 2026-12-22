@@ -110,7 +110,7 @@
   <button
     on:click={handleSendData}
     disabled={$sendMutation.isPending}
-    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-on-action bg-success rounded-lg hover:bg-success transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
   >
     <Send class="w-4 h-4" />
     {$sendMutation.isPending ? "Илгээж байна..." : "Өгөгдөл илгээх"}
@@ -118,11 +118,11 @@
 
   <button
     on:click={handleCopy}
-    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-ink-muted bg-surface border border-line rounded-lg hover:bg-hover transition-colors"
   >
     {#if copied}
-      <Check class="w-4 h-4 text-green-600" />
-      <span class="text-green-600">Хуулагдлаа</span>
+      <Check class="w-4 h-4 text-success" />
+      <span class="text-success">Хуулагдлаа</span>
     {:else}
       <Copy class="w-4 h-4" />
       Тайлан хуулах
@@ -131,7 +131,7 @@
 
   <button
     on:click={handleExportCSV}
-    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors"
+    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-on-action bg-action rounded-lg hover:bg-action transition-colors"
   >
     <Download class="w-4 h-4" />
     CSV татах

@@ -1,29 +1,36 @@
 import { Clock, Package, Utensils, CheckCircle, XCircle } from "@lucide/svelte";
 import { OrderStatus, OrderType } from "$lib/types/order";
-import type { ComponentType } from "svelte";
 import { apiFetch } from "$lib/utils/api";
 import { PUBLIC_BACKEND_URL } from "$env/static/public";
 
-export function getStatusColor(status: OrderStatus): string {
+export type StatusTone = "neutral" | "brand" | "info" | "warning" | "success" | "danger";
+
+// Status vocabulary: design/system/README.md
+export function getStatusTone(status: OrderStatus): StatusTone {
   switch (status) {
     case OrderStatus.PENDING:
-      return "bg-yellow-100 text-yellow-800";
+      return "brand";
     case OrderStatus.PREPARING:
-      return "bg-blue-100 text-blue-800";
+      return "info";
     case OrderStatus.READY:
-      return "bg-orange-100 text-orange-800";
     case OrderStatus.IN_BOX:
-      return "bg-purple-100 text-purple-800";
+      return "warning";
     case OrderStatus.DONE:
-      return "bg-green-100 text-green-800";
+      return "success";
     case OrderStatus.CANCELLED:
-      return "bg-red-100 text-red-800";
+      return "danger";
     default:
-      return "bg-gray-100 text-gray-800";
+      return "neutral";
   }
 }
 
-export function getStatusIcon(status: OrderStatus): ComponentType {
+/** q-badge tone class for an order status. */
+export function getStatusColor(status: OrderStatus): string {
+  const tone = getStatusTone(status);
+  return tone === "neutral" ? "" : `q-badge--${tone}`;
+}
+
+export function getStatusIcon(status: OrderStatus): typeof Clock {
   switch (status) {
     case OrderStatus.PENDING:
       return Clock;
@@ -45,17 +52,17 @@ export function getStatusIcon(status: OrderStatus): ComponentType {
 export function getStatusLabel(status: OrderStatus): string {
   switch (status) {
     case OrderStatus.PENDING:
-      return "Хүлээгдэж буй";
+      return "Шинэ";
     case OrderStatus.PREPARING:
       return "Бэлтгэж байна";
     case OrderStatus.READY:
-      return "Хайрцагт хийгдэж байна";
+      return "Бэлэн";
     case OrderStatus.IN_BOX:
       return "Хайрцагт орсон";
     case OrderStatus.DONE:
       return "Дууссан";
     case OrderStatus.CANCELLED:
-      return "Цуцлагдсан";
+      return "Цуцалсан";
     default:
       return status;
   }
@@ -64,7 +71,7 @@ export function getStatusLabel(status: OrderStatus): string {
 export function getOrderTypeLabel(type: OrderType): string {
   switch (type) {
     case OrderType.DINE_IN:
-      return "Газар дээр идэх";
+      return "Газар дээр";
     case OrderType.TAKE_OUT:
       return "Авч явах";
     default:
@@ -117,9 +124,6 @@ export async function fetchOrders(params: {
 
   const url = `${PUBLIC_BACKEND_URL}/api/order/${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
   
-  console.log('Fetching orders from URL:', url);
-  console.log('Query params:', queryParams.toString());
-
   try {
     const data = await apiFetch(url);
     return data;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Thumb from "$lib/components/ui/Thumb.svelte";
   import type { SimpleRestaurant } from "$lib/types/restaurant-highlight";
 
   export let restaurant: SimpleRestaurant;
@@ -11,14 +12,14 @@
     sm: {
       container: 'p-2',
       image: 'w-8 h-8',
-      name: 'text-xs',
-      rating: 'text-xs'
+      name: 'text-[13px]',
+      rating: 'text-[13px]'
     },
     md: {
       container: 'p-3',
       image: 'w-10 h-10',
       name: 'text-sm',
-      rating: 'text-xs'
+      rating: 'text-[13px]'
     },
     lg: {
       container: 'p-4',
@@ -31,25 +32,15 @@
   $: config = sizeConfig[size];
 </script>
 
-<div class="flex items-center {config.container} bg-white rounded-lg border border-gray-200">
+<div class="flex items-center {config.container} bg-surface rounded-lg border border-line">
   {#if showImage}
-    {#if restaurant.restaurant_img_urls?.length > 0}
-      <img 
-        src={restaurant.restaurant_img_urls[0]} 
-        alt={restaurant.name}
-        class="{config.image} rounded-lg mr-3 object-cover"
-      />
-    {:else}
-      <div class="{config.image} rounded-lg mr-3 bg-gray-200 flex items-center justify-center">
-        <span class="text-xs text-gray-500">Зураг байхгүй</span>
-      </div>
-    {/if}
+    <span class="mr-3"><Thumb name={restaurant.name} src={restaurant.restaurant_img_urls?.[0]} /></span>
   {/if}
   
   <div class="flex-1">
-    <div class="font-medium text-gray-900 {config.name}">{restaurant.name}</div>
+    <div class="font-medium text-ink {config.name}">{restaurant.name}</div>
     {#if showRating && restaurant.average_rating}
-      <div class="text-gray-500 {config.rating}">
+      <div class="text-ink-muted {config.rating}">
         Үнэлгээ: {restaurant.average_rating.toFixed(1)}
       </div>
     {/if}

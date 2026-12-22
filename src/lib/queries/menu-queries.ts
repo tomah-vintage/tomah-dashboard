@@ -5,24 +5,32 @@ import type { RestaurantHighlight, RestaurantHighlightForm, SimpleRestaurant } f
 import { apiFetch } from '$lib/utils/api';
 import { PUBLIC_BACKEND_URL } from '$env/static/public';
 import toast from 'svelte-french-toast';
+import { derived, readable, type Readable } from 'svelte/store';
 import type { PaginatedResponse } from '$lib/types/auth'; // Import PaginatedResponse
 
 // Fetch all menu items
-export const createGetMenuItemsQuery = (page: number = 1, page_size: number = 10, search?: string) => {
-	const params = new URLSearchParams({
-		page: page.toString(),
-		page_size: page_size.toString()
-	});
-	
-	if (search && search.trim()) {
-		params.append('search', search.trim());
-	}
+export type MenuItemFilters = { page?: number; page_size?: number; search?: string; category?: number | '' };
 
-	return createQuery<PaginatedResponse<MenuItem>, Error>({
-		queryKey: ['menuItems', page, page_size, search],
-		queryFn: () => apiFetch<PaginatedResponse<MenuItem>>(`${PUBLIC_BACKEND_URL}/api/menu-item/?${params.toString()}`)
-	});
+const menuItemsUrl = ({ page = 1, page_size = 10, search, category }: MenuItemFilters) => {
+	const params = new URLSearchParams({ page: String(page), page_size: String(page_size) });
+	// The API has no SearchFilter; name__icontains is what MenuItemFilter supports.
+	if (search?.trim()) params.append('name__icontains', search.trim());
+	if (category) params.append('categories', String(category));
+	return `${PUBLIC_BACKEND_URL}/api/menu-item/?${params}`;
 };
+
+// Accepts plain args (old callers) or a filters store (reactive pages).
+export function createGetMenuItemsQuery(filters: Readable<MenuItemFilters>): ReturnType<typeof createQuery<PaginatedResponse<MenuItem>, Error>>;
+export function createGetMenuItemsQuery(page?: number, page_size?: number, search?: string): ReturnType<typeof createQuery<PaginatedResponse<MenuItem>, Error>>;
+export function createGetMenuItemsQuery(a: number | Readable<MenuItemFilters> = 1, page_size = 10, search?: string) {
+	const store = typeof a === 'number' ? readable<MenuItemFilters>({ page: a, page_size, search }) : a;
+	return createQuery<PaginatedResponse<MenuItem>, Error>(
+		derived(store, (f) => ({
+			queryKey: ['menuItems', f],
+			queryFn: () => apiFetch<PaginatedResponse<MenuItem>>(menuItemsUrl(f))
+		}))
+	);
+}
 
 // Fetch all categories
 export const createGetCategoriesQuery = () =>
@@ -42,11 +50,11 @@ export const createAddMenuItemMutation = () => {
 				body: JSON.stringify(newMenuItem)
 			}),
 		onSuccess: () => {
-			toast.success('Menu item added successfully!');
+			toast.success('Хоол нэмэгдлээ');
 			queryClient.invalidateQueries({ queryKey: ['menuItems'] });
 		},
 		onError: (error) => {
-			toast.error(`Error adding menu item: ${error.message}`);
+			toast.error(`Хоол нэмж чадсангүй: ${error.message}`);
 		}
 	});
 };
@@ -62,13 +70,13 @@ export const createUpdateMenuItemMutation = () => {
 				body: JSON.stringify(menuItem)
 			}),
 		onSuccess: (data) => {
-			toast.success('Menu item updated successfully!');
+			toast.success('Хоол хадгалагдлаа');
 			queryClient.invalidateQueries({ queryKey: ['menuItems'] });
 			// Optionally, update the specific query data
 			queryClient.setQueryData(['menuItems', data.id], data);
 		},
 		onError: (error) => {
-			toast.error(`Error updating menu item: ${error.message}`);
+			toast.error(`Хоол хадгалж чадсангүй: ${error.message}`);
 		}
 	});
 };
@@ -119,11 +127,11 @@ export const createDeleteCategoryMutation = () => {
 				method: 'DELETE'
 			}),
 		onSuccess: () => {
-			toast.success('Category deleted successfully!');
+			toast.success('Ангилал устгагдлаа');
 			queryClient.invalidateQueries({ queryKey: ['categories'] });
 		},
 		onError: (error) => {
-			toast.error(`Error deleting category: ${error.message}`);
+			toast.error(`Ангилал устгаж чадсангүй: ${error.message}`);
 		}
 	});
 };
