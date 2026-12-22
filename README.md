@@ -164,11 +164,7 @@ src/
 
 ## Contributing
 
-Please refer to the development guidelines in `/guide/` for detailed information about:
-- Architecture decisions
-- Development phases
-- Feature development guidelines
-- Testing strategies
+Follow `CLAUDE.md` and the design system in `design/system/`. Old plans and guides are in `archive/` and may be out of date.
 
 ## License
 
